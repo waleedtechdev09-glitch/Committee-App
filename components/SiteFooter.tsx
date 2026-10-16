@@ -1,0 +1,12 @@
+import Link from "next/link";
+import { site } from "@/lib/site";
+
+export default function SiteFooter() {
+  return (
+    <footer className="border-t border-line px-6 pb-10 pt-7 text-center text-sm text-text3">
+      <Link href="/privacy" className="mx-2 text-text2 hover:text-accent">Privacy policy</Link>
+      <Link href="/terms" className="mx-2 text-text2 hover:text-accent">Terms &amp; conditions</Link>
+      <p className="mt-2">© {site.year} {site.name}. All rights reserved.</p>
+    </footer>
+  );
+}

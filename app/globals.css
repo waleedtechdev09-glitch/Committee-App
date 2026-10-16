@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colours mirror AppColors from the Flutter app */
+:root {
+  --accent: #5b4fd6;
+  --accent-soft: rgba(91, 79, 214, 0.11);
+  --bg: #f7f6fb;
+  --surface: #ffffff;
+  --text: #1b1a26;
+  --text2: #6b6979;
+  --text3: #a4a2b3;
+  --line: rgba(27, 26, 38, 0.08);
+  --track: rgba(27, 26, 38, 0.06);
+  --bar: rgba(247, 246, 251, 0.86);
+  --shadow: rgba(91, 79, 214, 0.18);
+  --amber: #e0a04a;
+  --amber-soft: rgba(224, 160, 74, 0.14);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #a89bff;
+    --accent-soft: rgba(168, 155, 255, 0.22);
+    --bg: #0a0a0d;
+    --surface: #18181b;
+    --text: #f5f4fa;
+    --text2: #b5b3c2;
+    --text3: #7a7887;
+    --line: rgba(255, 255, 255, 0.14);
+    --track: rgba(255, 255, 255, 0.12);
+    --bar: rgba(10, 10, 13, 0.86);
+    --shadow: rgba(0, 0, 0, 0.5);
+    --amber: #ffc868;
+    --amber-soft: rgba(255, 200, 104, 0.16);
+    color-scheme: dark;
+  }
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body { @apply bg-bg font-sans text-base leading-[1.7] text-text antialiased; }
+:focus-visible { @apply rounded-md outline outline-2 outline-offset-4 outline-accent; }
+
+/* Typography for legal text */
+@layer components {
+  .legal h2 { @apply mb-3 text-[22px] font-bold leading-snug tracking-tight; }
+  .legal h3 { @apply mb-1.5 mt-5 text-base font-semibold; }
+  .legal p { @apply mb-3.5 max-w-[70ch]; }
+  .legal ul { @apply mb-3.5 max-w-[70ch] list-disc pl-5 marker:text-accent; }
+  .legal li { @apply mb-1.5; }
+  .legal a { @apply text-accent underline underline-offset-4; }
+}
