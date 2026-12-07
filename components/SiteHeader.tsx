@@ -11,6 +11,7 @@ const links = [
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  if (pathname === "/") return null; // the landing page renders its own header
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-bar backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1080px] items-center justify-between gap-4 px-6 py-3">
