@@ -15,7 +15,7 @@ export const imageOverrides: Record<string, Record<string, string>> = {
   // FAQ plus icon: smaller, kept centred.
   "/landing/2396-934.svg": { transform: "scale(0.6)" },
   // Background lines: shifted right so they sit around the phones and show behind the navbar.
-  "/landing/2376-1281.svg": { transform: "translate(150px, 190px) scaleX(0.85)" },
+  "/landing/2376-1281.svg": { transform: "translate(150px, 150px) scaleX(0.85)" },
 };
 
 // Box overrides keyed by "width|height" (from the Figma layout).
@@ -26,6 +26,8 @@ export const boxOverrides: Record<string, Record<string, string>> = {
   "694px|455px": { top: "164px" },
   // Navbar row (logo, links, Contact us): centred in the 70px bar.
   "1330px|50px": { top: "10px" },
+  // Contact us text and arrow row: moved so the visible content is centred in the button.
+  "108px|21px": { left: "34px" },
   // Wrappers around hover/float cards: let the cards move past their edges without being clipped.
   "1340px|168px": { overflow: "visible" },
   "320px|174px": { overflow: "visible" },
