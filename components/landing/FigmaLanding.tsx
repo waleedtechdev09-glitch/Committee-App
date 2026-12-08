@@ -2,11 +2,13 @@ import { Fragment } from "react";
 import Link from "next/link";
 import tree from "./landing-tree.json";
 import { boxOverrides, headerTextOverrides, imageOverrides } from "./overrides";
-import FixedHeader from "./FixedHeader";
+import SiteNav from "@/components/SiteNav";
 import Reveal from "./Reveal";
 import CountUp from "./CountUp";
 import ScaleToWidth from "./ScaleToWidth";
-import FaqList from "./FaqList";
+import FaqSection from "./FaqSection";
+import AppDownloadCta from "@/components/AppDownloadCta";
+import AppFooter from "@/components/AppFooter";
 
 /* Renders the layout generated from the Figma "Committee" frame by scripts/figma-to-landing.mjs.
  * Regenerate with: FIGMA_TOKEN=... node scripts/figma-to-landing.mjs */
@@ -18,7 +20,7 @@ type LNode =
   | { k: "text"; s: Style; runs: Run[]; inHeader?: boolean }
   | { k: "img"; s: Style; src: string }
   // A hand-built block (the FAQ accordion) placed at the position of a generated box.
-  | { k: "custom"; s: Style; c?: LNode[]; cls?: string };
+  | { k: "custom"; s: Style; c?: LNode[]; cls?: string; kind?: "faq" | "cta" | "footer" };
 
 // Font sizes are written relative to the --lp-fk factor set by ScaleToWidth, so text grows less than the layout.
 function fitText(style: Style): Style {
@@ -57,7 +59,10 @@ const HEADER_LINKS: Record<string, string> = {
 
 // inPhone: this node sits inside a phone, so it moves with that phone and gets no animation of its own.
 function Node({ n, inPhone = false }: { n: LNode; inPhone?: boolean }) {
-  if (n.k === "custom") return <div style={n.s as React.CSSProperties}><FaqList /></div>;
+  if (n.k === "custom") {
+    const content = n.kind === "cta" ? <AppDownloadCta /> : n.kind === "footer" ? <AppFooter /> : <FaqSection />;
+    return <div style={n.s as React.CSSProperties}>{content}</div>;
+  }
   if (n.k === "text") {
     const text = n.runs.map((r) => r.x).join("");
     // Only the navbar's text (marked in markHeader) gets the header overrides; other text near the top, such as the footer, does not.
@@ -293,14 +298,8 @@ function tagCta(n: LNode): LNode {
 function replaceFaq(n: LNode): LNode {
   if (n.k !== "box") return n;
   if (n.s.width === "1340px" && n.s.height === "1202px") {
-    return {
-      ...n,
-      c: (n.c ?? []).map((c): LNode =>
-        c.k === "box" && c.s.width === "1012px" && c.s.height === "1117px"
-          ? { k: "custom", s: { position: "absolute", left: c.s.left, top: c.s.top, width: c.s.width, height: c.s.height } }
-          : c,
-      ),
-    };
+    // The whole FAQ block (heading + accordion) becomes the shared FaqSection component.
+    return { k: "custom", s: n.s, kind: "faq" };
   }
   return { ...n, c: (n.c ?? []).map(replaceFaq) };
 }
@@ -320,20 +319,22 @@ function tagFloatImages(n: LNode): LNode {
   return { ...n, c: (n.c ?? []).map(tagFloatImages) };
 }
 
-const sections = [heroFinal, ...modeSections].map(replaceFaq).map(tagFloatImages);
+// The download panel and the footer are shared components too (their layers and background band stay in the tree).
+function replaceSharedBlocks(n: LNode): LNode {
+  if (n.k !== "box") return n;
+  if (n.s.width === "1257px" && n.s.height === "287px") return { k: "custom", s: n.s, kind: "cta" };
+  if (n.s.width === "1440px" && n.s.height === "403px" && n.s.background) return { k: "custom", s: n.s, kind: "footer" };
+  return n;
+}
+
+const sections = [heroFinal, ...modeSections].map(replaceFaq).map(replaceSharedBlocks).map(tagFloatImages);
 
 export default function FigmaLanding() {
   return (
     <>
       <Reveal />
       <style dangerouslySetInnerHTML={{ __html: "@media (prefers-reduced-motion: no-preference) {\n  @keyframes lp-rise { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }\n  .lp-mock { animation: lp-rise 0.9s ease-out both; }\n  @keyframes lp-from-left { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }\n  @keyframes lp-from-right { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }\n  @keyframes lp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }\n  .lp-float-a { animation: lp-float 5s ease-in-out infinite; }\n  .lp-float-b { animation: lp-float 6s ease-in-out 1.2s infinite; }\n  .lp-fade-left { animation: lp-from-left 1s ease-out both; }\n  .lp-fade-right { animation: lp-from-right 1s ease-out 0.15s both; }\n  .lp-card-left { animation: lp-from-left 1s ease-out both; }\n  .lp-card-right { animation: lp-from-right 1s ease-out both; }\n  [data-reveal]:not(.lp-in) { animation-play-state: paused; }\n}\n.lp-hover-card { transition: translate 0.35s ease, box-shadow 0.35s ease; }\n.lp-hover-card:hover { translate: 0 -8px; box-shadow: 0 20px 40px -24px rgba(91, 79, 214, 0.45); }\n.lp-store-badge { transition: translate 0.3s ease, box-shadow 0.3s ease; }\n.lp-store-badge:hover { translate: 0 -4px; box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.55); }\n.lp-cta-arrow { transition: translate 0.3s ease; }\n.lp-cta:hover .lp-cta-arrow { translate: 6px 0; }" }} />
-      {header && (
-        <FixedHeader>
-          <ScaleToWidth designWidth={1440} designHeight={70}>
-            <Node n={tagCta(markHeader({ ...header, s: { ...header.s, height: "70px" } }))} />
-          </ScaleToWidth>
-        </FixedHeader>
-      )}
+      <SiteNav overlay />
       {/* The whole design scales to the browser width on desktop; background layers span the full frame. */}
       <ScaleToWidth designWidth={t.width} designHeight={t.height}>
         {t.children.map((child, i) =>

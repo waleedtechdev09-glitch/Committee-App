@@ -1,32 +1,60 @@
-import Link from "next/link";
+"use client";
 
-/* Shared top navbar for the marketing and legal pages. Same design as the landing page header. */
-export default function SiteNav({ active }: { active?: "features" | "privacy" }) {
-  const link = (key: "features" | "privacy", href: string, label: string) => (
-    <Link
-      href={href}
-      aria-current={active === key ? "page" : undefined}
-      className={active === key ? "text-[#5B4FD6]" : "hover:text-[#5B4FD6]"}
-    >
-      {label}
-    </Link>
-  );
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+/* Shared top navbar for the features, legal and other inner pages.
+ * Matches the landing page header: same logo, link sizes, and Contact us button with arrow.
+ * With `overlay`, it is fixed over the page: transparent at the top (so background lines show through),
+ * and tinted once the page is scrolled, like the landing header. */
+export default function SiteNav({ active, overlay = false }: { active?: "features" | "privacy"; overlay?: boolean }) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    if (!overlay) return;
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [overlay]);
+
+  const linkClass = (key: "features" | "privacy") =>
+    active === key ? "text-[#5B4FD6]" : "text-[#4d4a63] hover:text-[#5B4FD6]";
+  const transparent = overlay && !scrolled;
 
   return (
-    <header className="sticky top-0 z-50 h-[70px] border-b border-[#ecebf3] bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-full w-full items-center justify-between px-6 md:px-10 lg:px-16">
-        <Link href="/" className="flex items-center gap-3 text-[15px] font-bold text-[#1d1a2e]">
-          <img src="/landing/2370-470.png" alt="" className="h-10 w-10" />
+    <header
+      style={{ fontFamily: "var(--f-dmsans), sans-serif" }}
+      className={`${overlay ? "fixed inset-x-0 top-0" : "sticky top-0"} z-50 h-[70px] border-b border-[#ecebf3] transition-colors duration-200 ${
+        transparent ? "bg-transparent" : "bg-[#fbfaff]/95 backdrop-blur"
+      }`}
+    >
+      <div className="relative mx-auto flex h-full w-full items-center justify-between px-6 md:px-10 lg:px-16">
+        <Link href="/" className="flex items-center gap-3 text-[18px] font-semibold text-[#1d1a2e]" style={{ fontFamily: "var(--f-manrope), sans-serif" }}>
+          <img src="/landing/2370-470.png" alt="" className="h-[50px] w-[50px]" />
           Committee Record
         </Link>
-        <nav className="hidden items-center gap-10 text-[14px] font-medium text-[#4d4a63] md:flex">
-          {link("features", "/features", "Features")}
-          <Link href="/#reviews" className="hover:text-[#5B4FD6]">Reviews</Link>
-          <Link href="/#faqs" className="hover:text-[#5B4FD6]">FAQs</Link>
-          {link("privacy", "/privacy", "Privacy Policy")}
+        <nav className="hidden items-center gap-[60px] text-[14px] md:flex">
+          <Link href="/features" className={linkClass("features")} aria-current={active === "features" ? "page" : undefined}>
+            Features
+          </Link>
+          <Link href="/#reviews" className="text-[#4d4a63] hover:text-[#5B4FD6]">Reviews</Link>
+          <Link href="/#faqs" className="text-[#4d4a63] hover:text-[#5B4FD6]">FAQs</Link>
+          <Link href="/privacy" className={linkClass("privacy")} aria-current={active === "privacy" ? "page" : undefined}>
+            Privacy Policy
+          </Link>
         </nav>
-        <Link href="/#contact" className="rounded-full bg-[#5B4FD6] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4a40c0]">
-          Contact us →
+        <Link
+          href="/#contact"
+          className="group flex h-[41px] w-[131px] items-center justify-center gap-2 rounded-full bg-[#5B4FD6] text-[14px] font-semibold text-white hover:bg-[#4a40c0]"
+        >
+          Contact us
+          <img
+            src="/landing/2370-89.svg"
+            alt=""
+            aria-hidden="true"
+            className="h-[14px] w-[14px] transition-transform duration-300 group-hover:translate-x-1.5"
+          />
         </Link>
       </div>
     </header>

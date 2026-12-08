@@ -53,7 +53,9 @@ const FAQS = [
 
 const FONT = "var(--f-dmsans), sans-serif";
 
-export default function FaqList() {
+export type Faq = { q: string; a: string };
+
+export default function FaqList({ items = FAQS }: { items?: readonly Faq[] }) {
   return (
     <div className="lp-faq flex w-full flex-col gap-[22px]">
       <style
@@ -63,22 +65,22 @@ export default function FaqList() {
             ".lp-faq details[open] .lp-faq-icon{transform:rotate(45deg)}",
         }}
       />
-      {FAQS.map((f) => (
+      {items.map((f) => (
         <details key={f.q} className="rounded-[16px] bg-[#faf9ff]">
           <summary
             className="flex cursor-pointer list-none items-center justify-between px-8 py-5"
-            style={{ fontFamily: FONT, fontSize: 14, fontWeight: 500, color: "#201b35" }}
+            style={{ fontFamily: FONT, fontSize: 16, fontWeight: 500, color: "#201b35" }}
           >
             {f.q}
             <span
               className="lp-faq-icon ml-6 inline-block"
-              style={{ fontSize: 20, lineHeight: 1, transition: "transform 0.3s ease", color: "#201b35" }}
+              style={{ fontSize: 24, lineHeight: 1, transition: "transform 0.3s ease", color: "#201b35" }}
               aria-hidden="true"
             >
               +
             </span>
           </summary>
-          <p className="px-8 pb-6" style={{ fontFamily: FONT, fontSize: 14, lineHeight: 1.6, color: "#5f5c72" }}>
+          <p className="px-8 pb-6" style={{ fontFamily: FONT, fontSize: 15, lineHeight: 1.6, color: "#5f5c72" }}>
             {f.a}
           </p>
         </details>

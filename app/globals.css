@@ -56,3 +56,7 @@ body { @apply bg-bg font-sans text-base leading-[1.7] text-text antialiased; }
 a, button, [role="button"], summary, label[for], select {
   cursor: pointer;
 }
+
+html {
+  scrollbar-gutter: stable;
+}
