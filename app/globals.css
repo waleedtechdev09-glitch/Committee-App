@@ -51,3 +51,8 @@ body { @apply bg-bg font-sans text-base leading-[1.7] text-text antialiased; }
   .legal li { @apply mb-1.5; }
   .legal a { @apply text-accent underline underline-offset-4; }
 }
+
+/* Pointer cursor on every link and button, so navigation reads as clickable. */
+a, button, [role="button"], summary, label[for], select {
+  cursor: pointer;
+}

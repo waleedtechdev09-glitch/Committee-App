@@ -17,7 +17,6 @@ export default function FixedHeader({ children }: { children: ReactNode }) {
     <div
       className="fixed inset-x-0 top-0 z-50 transition-all duration-200"
       style={{
-        height: 90,
         background: scrolled ? "rgba(251, 250, 255, 0.92)" : "transparent",
         backdropFilter: scrolled ? "blur(12px)" : "none",
         boxShadow: scrolled ? "0 8px 24px -16px rgba(32, 27, 53, 0.25)" : "none",
