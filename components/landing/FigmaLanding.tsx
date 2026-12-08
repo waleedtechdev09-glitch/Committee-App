@@ -15,7 +15,7 @@ type Style = Record<string, string | number>;
 type Run = { x: string; s?: Style };
 type LNode =
   | { k: "box"; s: Style; c?: LNode[]; cls?: string }
-  | { k: "text"; s: Style; runs: Run[] }
+  | { k: "text"; s: Style; runs: Run[]; inHeader?: boolean }
   | { k: "img"; s: Style; src: string }
   // A hand-built block (the FAQ accordion) placed at the position of a generated box.
   | { k: "custom"; s: Style; c?: LNode[]; cls?: string };
@@ -60,12 +60,21 @@ function Node({ n, inPhone = false }: { n: LNode; inPhone?: boolean }) {
   if (n.k === "custom") return <div style={n.s as React.CSSProperties}><FaqList /></div>;
   if (n.k === "text") {
     const text = n.runs.map((r) => r.x).join("");
-    const isHeader = parseFloat(String(n.s.top)) < 100;
+    // Only the navbar's text (marked in markHeader) gets the header overrides; other text near the top, such as the footer, does not.
+    const isHeader = n.inHeader === true;
     // FAQ questions (20px, ending in "?") are shown at 16px.
     const isFaqQuestion = /\?$/.test(text.trim()) && n.s.fontSize === "20px";
     // FAQ answers (20px, wide answer box) are shown at 12px too.
     const isFaqAnswer = n.s.fontSize === "20px" && n.s.width === "962px";
-    const extra = isHeader ? headerTextOverrides[text] : isFaqQuestion || isFaqAnswer ? { fontSize: "12px" } : undefined;
+    // Footer link groups (18px, 208px wide) are shown at 14px.
+    const isFooterLinks = n.s.fontSize === "18px" && n.s.width === "208px" && n.s.top === "39px";
+    const extra = isHeader
+      ? headerTextOverrides[text]
+      : isFaqQuestion || isFaqAnswer
+        ? { fontSize: "12px" }
+        : isFooterLinks
+          ? { fontSize: "16px" }
+          : undefined;
     // The "50K+" stat counts up when it scrolls into view.
     if (text === "50K+") {
       return (
@@ -265,6 +274,13 @@ const modeSections = t.children.slice(1).map((s) => {
   return tagPhones(tagFloatCards(paired), { i: 0 });
 });
 // Contact us button: the arrow sits closer to the text, and moves forward when the button is hovered.
+// Marks every text node in the navbar so the header overrides apply only there.
+function markHeader(n: LNode): LNode {
+  if (n.k === "text") return { ...n, inHeader: true };
+  if (n.k === "img") return n;
+  return { ...n, c: (n.c ?? []).map(markHeader) };
+}
+
 function tagCta(n: LNode): LNode {
   if (n.k !== "box") return n;
   const isButton = n.s.width === "154px" && n.s.height === "48px";
@@ -314,7 +330,7 @@ export default function FigmaLanding() {
       {header && (
         <FixedHeader>
           <ScaleToWidth designWidth={1440} designHeight={70}>
-            <Node n={tagCta({ ...header, s: { ...header.s, height: "70px" } })} />
+            <Node n={tagCta(markHeader({ ...header, s: { ...header.s, height: "70px" } }))} />
           </ScaleToWidth>
         </FixedHeader>
       )}
