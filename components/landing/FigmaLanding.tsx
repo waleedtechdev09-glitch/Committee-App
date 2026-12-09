@@ -54,6 +54,7 @@ function storeLink(n: LNode): { href: string; label: string } | undefined {
 // Navbar items that have a page. Other navbar items get the pointer cursor only.
 const HEADER_LINKS: Record<string, string> = {
   Features: "/features",
+  Solutions: "/solutions",
   "Privacy Policy": "/privacy",
 };
 
@@ -362,6 +363,23 @@ export default function FigmaLanding() {
           {sections.map((child, i) => (
             <Node key={i} n={child} />
           ))}
+        </div>
+      </ScaleToWidth>
+    </>
+  );
+}
+
+// The "One Committee Management App for Different Savings Traditions" section, rendered exactly as on the landing page.
+// Used by the Solutions page so both pages show the same design.
+export function TraditionsSection() {
+  const section = t.children[6] as BoxNode;
+  const node = tagFloatImages({ ...section, s: { ...section.s, left: "0px", top: "0px" } });
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{ __html: "@keyframes lp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }\n.lp-float-a { animation: lp-float 5s ease-in-out infinite; }\n.lp-float-b { animation: lp-float 6s ease-in-out 1.2s infinite; }" }} />
+      <ScaleToWidth designWidth={parseFloat(String(section.s.width))} designHeight={parseFloat(String(section.s.height))}>
+        <div className="relative" style={{ width: parseFloat(String(section.s.width)), height: parseFloat(String(section.s.height)) }}>
+          <Node n={node} />
         </div>
       </ScaleToWidth>
     </>

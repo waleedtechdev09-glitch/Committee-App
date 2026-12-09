@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
  * Matches the landing page header: same logo, link sizes, and Contact us button with arrow.
  * With `overlay`, it is fixed over the page: transparent at the top (so background lines show through),
  * and tinted once the page is scrolled, like the landing header. */
-export default function SiteNav({ active, overlay = false }: { active?: "features" | "privacy"; overlay?: boolean }) {
+export default function SiteNav({ active, overlay = false }: { active?: "features" | "solutions" | "blog" | "privacy"; overlay?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -18,7 +18,7 @@ export default function SiteNav({ active, overlay = false }: { active?: "feature
     return () => window.removeEventListener("scroll", onScroll);
   }, [overlay]);
 
-  const linkClass = (key: "features" | "privacy") =>
+  const linkClass = (key: "features" | "solutions" | "blog" | "privacy") =>
     active === key ? "text-[#5B4FD6]" : "text-[#4d4a63] hover:text-[#5B4FD6]";
   const transparent = overlay && !scrolled;
 
@@ -38,8 +38,10 @@ export default function SiteNav({ active, overlay = false }: { active?: "feature
           <Link href="/features" className={linkClass("features")} aria-current={active === "features" ? "page" : undefined}>
             Features
           </Link>
-          <Link href="/#reviews" className="text-[#4d4a63] hover:text-[#5B4FD6]">Reviews</Link>
-          <Link href="/#faqs" className="text-[#4d4a63] hover:text-[#5B4FD6]">FAQs</Link>
+          <Link href="/solutions" className={linkClass("solutions")} aria-current={active === "solutions" ? "page" : undefined}>
+            Solutions
+          </Link>
+          <Link href="/blog" className={linkClass("blog")} aria-current={active === "blog" ? "page" : undefined}>Blog</Link>
           <Link href="/privacy" className={linkClass("privacy")} aria-current={active === "privacy" ? "page" : undefined}>
             Privacy Policy
           </Link>

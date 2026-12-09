@@ -5,6 +5,7 @@ import Reveal from "@/components/landing/Reveal";
 import SiteNav from "@/components/SiteNav";
 import ScaleToWidth from "@/components/landing/ScaleToWidth";
 import FaqSection from "@/components/landing/FaqSection";
+import CreationModes from "@/components/landing/CreationModes";
 
 const FEATURE_FAQS = [
   { q: "What features does Committee Record offer?", a: "Committee Record offers committee creation, member management, contribution tracking, payout ordering, payment reminders and offline access to supported records." },
@@ -72,11 +73,6 @@ const SETUP = [
   { icon: "user", title: "Set Committee Details", body: "Enter the committee name, contribution amount and starting date to prepare a clear record of your savings committee." },
   { icon: "calendar", title: "Choose Collection Frequency", body: "Select your preferred collection frequency and organise contribution dates according to the payment schedule agreed by your group." },
   { icon: "search", title: "Manage Multiple Committees", body: "Maintain separate records for different savings committees and review their details without mixing information between your groups." },
-] as const;
-
-const MODES = [
-  { src: "/landing/2385-165.png", title: "Only Me Mode", body: "Create committee records independently and add members from your contacts without requiring them to register on the Committee Record platform." },
-  { src: "/landing/2385-170.png", title: "Public Mode", body: "Create committees involving registered Committee Record users and add eligible members from your contacts who already use the application." },
 ] as const;
 
 const MEMBERS = [
@@ -230,39 +226,8 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      {/* Creation modes */}
-      <section className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-20">
-        <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>Choose Your Committee Creation Mode</h2>
-        <p className="mx-auto mt-4 max-w-[1065px] text-center text-[20px] leading-[26px] text-[#6e6982]">
-          Committee Record offers two creation modes for different record management needs. Choose between managing records independently and adding registered platform members.
-        </p>
-        <div className="mt-12 hidden lg:block">
-          <ScaleToWidth designWidth={1440} designHeight={620}>
-            <div className="relative h-[620px] w-[1440px]">
-              {MODES.map((m, i) => (
-                <div key={m.title} className="absolute" style={{ left: 136 + i * 598, top: 0, width: 570 }}>
-                  <div className="relative h-[495px] w-[570px] overflow-hidden rounded-[36px] bg-[#ece9fd]" data-reveal="">
-                    <img src={m.src} alt={m.title} className={`${i === 0 ? "fx-left" : "fx-right"} absolute left-[147px] top-[36px] h-[550px] w-[275px] max-w-none`} />
-                  </div>
-                  <h3 className="mt-[23px] text-center text-[28px] font-extrabold leading-[38px]" style={heading}>{m.title}</h3>
-                  <p className="mx-auto mt-3 max-w-[570px] text-center text-[16px] leading-[21px] text-[#6e6982]">{m.body}</p>
-                </div>
-              ))}
-            </div>
-          </ScaleToWidth>
-        </div>
-        <div className="mt-12 grid gap-10 lg:hidden">
-          {MODES.map((m, i) => (
-            <div key={m.title} className="text-center">
-              <div className="relative mx-auto h-[495px] w-full max-w-[570px] overflow-hidden rounded-[36px] bg-[#ece9fd]" data-reveal="">
-                <img src={m.src} alt={m.title} className={`${i === 0 ? "fx-left" : "fx-right"} absolute left-[calc(50%-137.5px)] top-[36px] h-[550px] w-[275px] max-w-none`} />
-              </div>
-              <h3 className="mt-[23px] text-[28px] font-extrabold leading-[38px]" style={heading}>{m.title}</h3>
-              <p className="mx-auto mt-3 max-w-[570px] text-[16px] leading-[21px] text-[#6e6982]">{m.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* Creation modes: shared section */}
+      <CreationModes />
 
       {/* Members band */}
       <section className="bg-[#f6f5fb] px-6 py-24">
