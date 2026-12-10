@@ -40,6 +40,8 @@
 
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 body { @apply bg-bg font-sans text-base leading-[1.7] text-text antialiased; }
+/* Privacy Policy page uses a plain white background; other pages keep --bg. */
+body:has(#privacy-page), body:has(#contact-page) { background-color: #ffffff; }
 :focus-visible { @apply rounded-md outline outline-2 outline-offset-4 outline-accent; }
 
 /* Typography for legal text */

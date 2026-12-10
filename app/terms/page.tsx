@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import LegalLayout, { type LegalSection } from "@/components/LegalLayout";
+import PolicyLayout from "@/components/PolicyLayout";
+import AppFooter from "@/components/AppFooter";
+import type { LegalSection } from "@/components/LegalLayout";
 import { getSiteSettings } from "@/lib/settings";
 import { getContent } from "@/lib/content";
 import { fillPlain, renderLegal } from "@/lib/legal-text";
@@ -11,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Text comes from /admin/content/termsPage. Anchors for the "On this page" list are set here, in section order.
-const SECTION_IDS = ["accept", "service", "account", "committees", "payments", "conduct", "content", "termination", "disclaimer", "liability", "law", "changes", "contact"];
+const SECTION_IDS = ["using", "app", "modes", "responsibilities", "payments", "acceptable", "content", "deletion", "liability", "law", "changes", "contact"];
 
 export const dynamic = "force-dynamic";
 
@@ -23,5 +25,11 @@ export default async function TermsPage() {
     title: fillPlain(sec.title, vars),
     content: renderLegal(sec.body, vars),
   }));
-  return <LegalLayout title={fillPlain(T.title, vars)} intro={fillPlain(T.intro, vars)} updated={s.updated} sections={sections} />;
+  const intro = renderLegal(T.intro, vars);
+  return (
+    <>
+      <PolicyLayout title={fillPlain(T.title, vars)} intro={intro} updated={s.updated} sections={sections} />
+      <AppFooter />
+    </>
+  );
 }

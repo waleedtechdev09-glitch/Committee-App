@@ -9,154 +9,173 @@
  * The section order and anchors are set by the page code. Last-updated date and contact email live in Settings. */
 
 export const PRIVACY_DEFAULTS = {
-  title: "Privacy policy",
-  intro: "What we collect when you use {appName}, why we collect it, and the choices you have.",
+  title: "Privacy Policy",
+  intro: `This {appName} Privacy Policy explains what information the app uses, why we use it and who can see it. It also explains how to manage phone contact permissions, change notification settings and request deletion.
+
+{appName} is available on Google Play and the App Store. It helps organizers and members keep track of savings committees, also known as kameti. You can use it to record contributions, check payment dates and see whose turn is next.`,
   sections: [
     {
-      title: "Who we are",
-      body: `{appName} ("we", "us") is a mobile app that helps groups run a committee (also called a kameti or ROSCA): creating a committee, inviting members, tracking contributions and payment dates, and sharing updates. This policy explains how we handle your personal information.`,
+      title: "Information We Collect",
+      body: `### Account Information
+
+If you create an account, the information you provide may include your name, phone number, email address and a profile picture or avatar.
+
+### Committee Information
+
+Committee records can include the group name, member list, contribution amounts and payment schedule. When you use shared features, records can also include invitations, requests to join and updates you post within the committee.
+
+### Payment Records
+
+The app can show whether a contribution has been marked as paid, is still within a grace period or is overdue. You or your committee organizer enter these records. Payments take place outside the app, and we do not see your bank or wallet details.
+
+### Device and app information
+
+We may collect information such as your device model, operating system version, app version and language settings. We may also collect crash reports and information about which features people use.
+
+### Notification Information
+
+The app uses a push notification token to send reminders and updates to your device.`,
     },
     {
-      title: "Information we collect",
-      body: `### Information you give us
+      title: "Phone Contacts and Permissions",
+      body: `You can choose people from your phone contacts when you add members to a committee. In Only Me mode, the person you add can be someone without a {appName} account. In Public mode, you can add eligible contacts who already have an account.
 
-- Account details: your name, phone number or email address, and profile photo or avatar.
-- Committee details: committee names, contribution amounts, schedules, member lists, and join invites or requests.
-- Payment records: which members have paid, are in a grace period, or are overdue. These are records you or your committee admin enter; we do not see your bank or wallet details.
-- Messages and updates you post inside a committee.
-
-### Information collected automatically
-
-- Device information such as device model, operating system version, app version and language.
-- Usage and diagnostic data such as crash reports and feature usage, used to keep the app stable.
-- A push notification token so we can send you reminders.`,
+You can review or change contact access in your phone's settings. The contact permission controls the app's access to your address book. To ask about contact details already entered in a committee record, email {email}.`,
     },
     {
-      title: "How we use your information",
-      body: `- To create your account and run the committees you create or join.
-- To show you payment status, due dates and committee updates.
-- To send reminders, invites and request notifications.
-- To fix bugs, prevent misuse and improve the app.
-- To respond to support requests and meet legal obligations.
+      title: "Only Me & Public Mode",
+      body: `**Only Me mode** lets you keep personal committee records without registering. You can record member details, contribution amounts and scheduled payout turns for your own reference.
 
-We do not sell your personal information.`,
+**Public mode** lets you keep shared records with registered users. When you join a shared committee, the organizer and other members can see some of your information within that group. This includes your name, avatar and payment status.`,
     },
     {
-      title: "Who sees your data",
-      body: `**Other committee members.** When you join a committee, other members and the admin can see your name, avatar and payment status in that committee. Joining a committee means you agree to this visibility.
+      title: "How We Use Your Information",
+      body: `We use account information to set up your profile and help you create or join committees. We use committee records to show due dates, payment statuses and updates. Invitations and requests help organizers manage who joins a shared committee.
 
-**Service providers.** We use trusted providers for hosting, authentication, push notifications and analytics. They process data only on our instructions.
+We also use information to answer support requests, fix app problems, improve features and prevent misuse. Where necessary, we use it to meet legal obligations.`,
+    },
+    {
+      title: "Who Can See Your Information",
+      body: `**Committee members and organizers:** In Public mode, other members and the organizer can see your name, avatar and contribution status within the committee you have joined.
 
-**Legal reasons.** We may disclose information if required by law or to protect the rights and safety of our users or the public.`,
+**Service providers:** We use providers to host the app's services, help users sign in, deliver push notifications and understand app usage. They handle information on our behalf for those purposes.
+
+We may disclose information when required by law or when necessary to protect the rights and safety of users or the public. We do not sell your personal information.`,
     },
     {
       title: "Notifications",
-      body: `With your permission, we send push notifications for payment due dates, invites, join requests and committee updates. You can turn these off at any time in your device settings.`,
+      body: `With your permission, {appName} can notify you about upcoming contribution dates, committee invitations, join requests and other group updates. You can turn off app notifications in your device settings at any time.`,
     },
     {
-      title: "Storage and retention",
-      body: `We keep your information while your account is active. When you delete your account, we delete or anonymise your personal data within 30 days, except where we must keep it by law. Committee records that other members rely on (for example, past payment history) may be kept in anonymised form.`,
+      title: "Storage, Retention and Security",
+      body: `We keep account information while your account is active. After you delete your account, we delete your personal information or remove details that identify you within 30 days. If the law requires us to keep particular information, we retain it as required.
+
+Other members may still need a copy of past contribution history. We may keep shared committee records in a form that does not identify you.
+
+We use encryption to protect information while it moves between your device and our services. We also use access controls to limit who can reach that information. Keep your login details private and contact us if you think someone has accessed your account.`,
     },
     {
-      title: "Security",
-      body: `We use encryption in transit and access controls to protect your data. No system is completely secure, so please keep your device and login details safe.`,
+      title: "Your Privacy Choices",
+      body: `You can review or correct your account details in your profile settings. Use your device settings to manage permissions for contacts and notifications. For help accessing or correcting your personal information, email {email}.`,
     },
     {
-      title: "Your choices",
-      body: `- Access and correct your information in the app's profile settings.
-- Delete your account and data from the app, or by contacting us.
-- Turn off notifications or analytics from your device settings.`,
+      title: "Account and Data Deletion",
+      body: `**Registered accounts:** You can request account and data deletion in the app or contact us at {email}. The retention section explains when we delete or anonymize information and when shared history may remain.
+
+**Only Me records:** If you keep personal records without an account and need help removing them, contact us about the records you want to delete.`,
     },
     {
-      title: "Children",
-      body: `{appName} is not meant for anyone under 18. We do not knowingly collect information from children. If you believe a child has given us data, contact us and we will delete it.`,
+      title: "Age Eligibility",
+      body: `You must be at least 18 years old to use {appName}. We do not knowingly collect personal information from anyone under 18. If you believe a person under 18 has provided us with personal information, email us so we can review and remove it. See our [Terms and Conditions](/terms).`,
     },
     {
-      title: "Policy changes",
-      body: `We may update this policy. If we make significant changes, we will notify you in the app or by email. The date at the top shows when it was last changed.`,
-    },
-    {
-      title: "Contact us",
-      body: `Questions or requests about your data? Email us at {email}. See also our [Terms & conditions](/terms).`,
+      title: "Policy Updates and Contact",
+      body: `We may update this policy when the app or our data practices change. If a change is significant, we will notify you in the app or by email.
+
+For privacy questions, requests to correct your information or help with account deletion, email {email}.`,
     },
   ],
 };
 
 export const TERMS_DEFAULTS = {
-  title: "Terms & conditions",
-  intro: "The rules for using {appName}. Please read them before you create or join a committee.",
+  title: "Terms and Conditions",
+  intro: `These Terms and Conditions explain the rules for using {appName}. They cover account use, committee responsibilities and payment records. They also explain how to stop using the app or contact us.`,
   sections: [
     {
-      title: "Accepting these terms",
-      body: `By creating an account or using {appName}, you agree to these terms and to our [Privacy policy](/privacy). If you do not agree, please do not use the app. You must be at least 18 years old to use it.`,
-    },
-    {
-      title: "What the app does",
-      body: `{appName} is a record-keeping and communication tool for groups that run a committee. It helps you create committees, invite members, track contributions and due dates, and share updates.
+      title: "Using {appName}",
+      body: `You must be at least 18 years old to use {appName}. These terms apply when you use the app to keep personal records, create an account or take part in a shared committee.
 
-> **We are not a bank or payment provider.** The app does not hold, transfer or guarantee money. Payments happen between members outside the app, and the app only records what you or your admin enter.`,
+By using {appName}, you agree to these terms. If you do not agree, please stop using the app. Our [Privacy Policy](/privacy) explains how we handle personal information.`,
     },
     {
-      title: "Your account",
-      body: `- Give accurate information and keep it up to date.
-- Keep your login details private. You are responsible for activity on your account.
-- Tell us right away if you think someone else is using your account.`,
-    },
-    {
-      title: "Committees",
-      body: `### Committee creators
+      title: "What the App Does",
+      body: `{appName} helps you keep records for a savings committee, also called a kameti. You can record members, contribution amounts, due dates and payout schedules. You can also share updates in committees that use Public mode.
 
-If you create a committee, you are its admin. You are responsible for setting the rules, contribution amounts and schedule, approving join requests, and keeping records accurate and fair.
+Members handle contributions and payouts outside the app. {appName} does not hold or transfer money, collect contributions or guarantee that anyone will receive a payout.`,
+    },
+    {
+      title: "Your Account and Committee Modes",
+      body: `**Only Me mode:** lets you manage personal committee records without creating an account. You can enter information about people who do not use the app. When adding someone, use only the information needed to manage the committee and respect their privacy.
 
-### Committee members
+**Public mode:** allows registered users to participate in shared committees. The organizer and other committee members can see your name and payment status within the committee. See the Privacy Policy for more about who can see your information.
 
-If you join a committee, you agree to its rules and to make your contributions on time. Members and the admin can see your name and payment status within that committee.
+If you register, provide accurate information and keep it up to date. Keep your login details private, use a strong password, and take reasonable steps to protect your account and the device you use to access it. If you think someone else has accessed your account, contact {email}. We use contact details you provide in support requests to respond to those requests, as explained in our Privacy Policy.`,
+    },
+    {
+      title: "Organizer and Member Responsibilities",
+      body: `**Organizers:** When you create a committee, you are responsible for its rules, contribution amounts and schedule. Explain these arrangements to members, handle requests to join and keep the committee records accurate. If the payout order changes, notify the affected people and update the record.
 
-Any agreement between members is between those members only. We are not a party to it.`,
-    },
-    {
-      title: "Payments and money",
-      body: `- Statuses such as "paid", "grace" and "overdue" are records entered by users and are not proof of payment.
-- We are not responsible for missed, late or disputed contributions, or for any loss between members.
-- Resolve disputes directly with your committee admin and members. Only take part in committees with people you trust.`,
-    },
-    {
-      title: "Acceptable use",
-      body: `You agree not to:
+**Members:** Review the committee's rules before joining. Follow the contribution schedule you agree to and tell the organizer if a payment status or payout date looks wrong.
 
-- Use the app for fraud, scams or any illegal activity.
-- Enter false payment records or impersonate another person.
-- Harass, threaten or abuse other users.
-- Try to break, reverse-engineer or overload the app or its security.
-- Collect other users' information without their permission.`,
+Committee agreements are made between the people involved. {appName} provides the tools to record those arrangements. The organizer and members are responsible for carrying them out.`,
     },
     {
-      title: "Your content",
-      body: `You own what you add to the app, such as committee details and updates. You give us permission to store, display and process it only as needed to run the app for you and your committee members.`,
+      title: "Payments and Disputes",
+      body: `A payment status in the app reflects what someone entered. For example, if the organizer marks a contribution as paid, that entry records the organizer's update. It does not verify that the recipient received the money.
+
+Confirm payment directly with the person who received it and keep any receipt separately. If a contribution is late, a payout is missed or a record is disputed, raise the issue with the organizer and the members involved. They are responsible for resolving disputes about their committee arrangements.`,
     },
     {
-      title: "Suspension and deletion",
-      body: `You can stop using the app and delete your account at any time. We may suspend or close accounts that break these terms or put other users at risk. Deleting your account does not cancel any commitments you made to other members.`,
+      title: "Acceptable Use",
+      body: `You must use {appName} lawfully and respect other users. You must not:
+
+- Use the app for fraud, scams or other illegal activity.
+- Enter false contribution records or impersonate someone.
+- Harass, threaten or abuse another person.
+- Collect or disclose other users' information without their permission.
+- Attempt to bypass security, gain unauthorized access or disrupt the app.
+- Reverse engineer the app where applicable law allows us to restrict it.`,
     },
     {
-      title: "Disclaimers",
-      body: `The app is provided "as is" and "as available". We work to keep it reliable, but we cannot promise it will always be free of errors, interruptions or data loss.`,
+      title: "Your Content and Privacy",
+      body: `You retain any rights you have in the content you add to {appName}. This can include committee details, contribution entries and updates you write.
+
+You give us permission to store, process and display that content as needed to operate the app for you and the relevant committee members. You are responsible for making sure you have permission to add information about other people.`,
     },
     {
-      title: "Limit of liability",
-      body: `To the fullest extent allowed by law, we are not liable for indirect or consequential losses, or for losses arising from dealings between committee members. Nothing in these terms limits liability that cannot be limited by law.`,
+      title: "Suspension and Account Deletion",
+      body: `You can stop using {appName} at any time. If you have an account, you can request deletion through the app or contact us at {email}. We use contact details you provide in a deletion request to process and respond to it, as explained in the Privacy Policy. The Privacy Policy also explains how we handle information after an account is deleted.
+
+We may restrict, suspend or close an account if it breaks these terms or puts other users or the service at risk. Deleting an account or leaving a committee does not cancel any commitments you made to other members.`,
     },
     {
-      title: "Governing law",
-      body: `These terms are governed by the laws of Pakistan. Disputes will be handled by the courts of Pakistan.`,
+      title: "App Availability and Liability",
+      body: `We provide {appName} as available. We work to keep the service reliable, but errors, interruptions and data loss can still occur.
+
+To the extent permitted by law, we are not responsible for indirect or consequential losses or for losses arising from arrangements between committee members. This includes losses from missed or disputed contributions and payouts. Your rights and remedies under applicable law continue to apply.`,
     },
     {
-      title: "Changes to these terms",
-      body: `We may update these terms from time to time. If the changes are significant, we will tell you in the app. Continuing to use the app after a change means you accept the new terms.`,
+      title: "Governing Law",
+      body: `The laws of Pakistan govern these terms. Disputes arising under these terms will be handled by the courts of Pakistan, subject to any mandatory rights that apply.`,
     },
     {
-      title: "Contact us",
-      body: `Questions about these terms? Email {email}.`,
+      title: "Changes to These Terms",
+      body: `We may update these terms when the app or its features change. If we make significant changes, we will notify you in the app. If you continue using {appName} after the updated terms take effect, you agree to the updated terms.`,
+    },
+    {
+      title: "Contact Us",
+      body: `For questions about these Terms and Conditions or help with your {appName} account, email {email}.`,
     },
   ],
 };
+

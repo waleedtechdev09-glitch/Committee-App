@@ -57,7 +57,7 @@ export default function SiteNav({
           <Link href="/download" className={linkClass("download")} aria-current={active === "download" ? "page" : undefined}>{labels.download}</Link>
         </nav>
         <Link
-          href="/#contact"
+          href="/contact"
           className="group flex h-[41px] w-[131px] items-center justify-center gap-2 rounded-full bg-[#5B4FD6] text-[14px] font-semibold text-white hover:bg-[#4a40c0]"
         >
           {labels.button}
