@@ -1,28 +1,20 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { sendContactMessage } from "@/app/contact/actions";
 
-type Status = { kind: "idle" } | { kind: "sent" } | { kind: "error"; message: string };
+// Opens the visitor's own email app, addressed to support, with their details filled in.
+// Nothing is sent by the website itself, so no mail server or API key is needed.
+export default function ContactForm({ email }: { email: string }) {
+  const [name, setName] = useState("");
+  const [from, setFrom] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
 
-// Sends the message through the server action, which emails the support address.
-export default function ContactForm() {
-  const [pending, setPending] = useState(false);
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
-
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
-    setPending(true);
-    setStatus({ kind: "idle" });
-    const result = await sendContactMessage(new FormData(form));
-    setPending(false);
-    if (result.ok) {
-      form.reset();
-      setStatus({ kind: "sent" });
-    } else {
-      setStatus({ kind: "error", message: result.error });
-    }
+    const body = `Name: ${name}\nEmail: ${from}\n\n${message}`;
+    const href = `mailto:${email}?subject=${encodeURIComponent(`[Contact form] ${subject}`)}&body=${encodeURIComponent(body)}`;
+    window.location.href = href;
   }
 
   const field =
@@ -30,53 +22,46 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
-      {/* Honeypot: hidden from people, filled in by simple bots. */}
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block text-[14px] font-medium text-[#201B35]">
           Full name
-          <input required name="name" placeholder="Enter name" className={field} />
+          <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter name" className={field} />
         </label>
         <label className="block text-[14px] font-medium text-[#201B35]">
           Email
-          <input required type="email" name="email" placeholder="Enter email" className={field} />
+          <input
+            required
+            type="email"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            placeholder="Enter email"
+            className={field}
+          />
         </label>
       </div>
       <label className="block text-[14px] font-medium text-[#201B35]">
         How can we help?
-        <input required name="subject" placeholder="Subject here" className={field} />
+        <input required value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject here" className={field} />
       </label>
       <label className="block text-[14px] font-medium text-[#201B35]">
         Message
         <textarea
           required
-          name="message"
           rows={7}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
           placeholder="Tell us about your savings committee, group size, or the issue you ran into..."
           className={`${field} resize-y`}
         />
       </label>
 
-      {status.kind === "sent" && (
-        <p role="status" className="rounded-xl bg-[#EFEDFB] px-4 py-3 text-[14px] text-[#38269D]">
-          Thanks. Your message has been sent and we will reply by email.
-        </p>
-      )}
-      {status.kind === "error" && (
-        <p role="alert" className="rounded-xl bg-[#FDECEC] px-4 py-3 text-[14px] text-[#9B1C1C]">
-          {status.message}
-        </p>
-      )}
-
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-[13px] text-[#84828E]">Typical response time: under 24 hours on business days.</p>
+        <p className="text-[13px] text-[#84828E]">Your email app opens with the message ready to send.</p>
         <button
           type="submit"
-          disabled={pending}
-          className="rounded-full border border-[#5740D7] bg-[#EFEDFB] px-6 py-2.5 text-[14px] font-semibold text-[#38269D] hover:bg-[#E4E0FA] disabled:opacity-60"
+          className="rounded-full border border-[#5740D7] bg-[#EFEDFB] px-6 py-2.5 text-[14px] font-semibold text-[#38269D] hover:bg-[#E4E0FA]"
         >
-          {pending ? "Sending..." : "Send Message"}
+          Send Message
         </button>
       </div>
     </form>

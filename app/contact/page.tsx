@@ -38,7 +38,7 @@ export default async function ContactPage() {
             <p className="mb-6 mt-1 text-[14px] text-[#6E6982]">
               Share a few details about your committee or question so we can route you to the right specialist.
             </p>
-            <ContactForm />
+            <ContactForm email={s.email} />
           </section>
 
           <div className="flex flex-col gap-6">
