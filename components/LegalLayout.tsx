@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
-import { site } from "@/lib/site";
 
 export type LegalSection = { id: string; title: string; content: ReactNode };
 
-type Props = { title: string; intro: string; sections: LegalSection[] };
+type Props = { title: string; intro: string; updated: string; sections: LegalSection[] };
 
-export default function LegalLayout({ title, intro, sections }: Props) {
+export default function LegalLayout({ title, intro, updated, sections }: Props) {
   return (
     <>
       <div className="mx-auto max-w-[1080px] px-6 pb-6 pt-9 sm:pt-14">
@@ -14,7 +13,7 @@ export default function LegalLayout({ title, intro, sections }: Props) {
         </h1>
         <p className="max-w-[60ch] text-lg text-text2">{intro}</p>
         <span className="mt-5 inline-block rounded-full bg-accent-soft px-3 py-1 text-[13px] font-semibold text-accent">
-          Last updated: {site.updated}
+          Last updated: {updated}
         </span>
       </div>
 

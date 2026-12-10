@@ -17,10 +17,20 @@ export type BlogPost = {
   slug: string;
   title: string;
   summary: string;
-  category: Exclude<BlogCategory, "All Categories">;
+  category: string; // one of the categories in blog_categories (see lib/blog-db.ts)
   featured: boolean;
   paragraphs: string[];
+  coverUrl?: string | null;
+  publishedAt?: string | null; // when the post was first published (ISO date)
 };
+
+// "9 December 2026", or null when there is no date.
+export function formatPublishDate(iso?: string | null): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
 
 export const BLOG_POSTS: BlogPost[] = [
   {

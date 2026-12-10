@@ -1,36 +1,26 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Manrope, DM_Sans } from "next/font/google";
 import Reveal from "@/components/landing/Reveal";
 import SiteNav from "@/components/SiteNav";
 import ScaleToWidth from "@/components/landing/ScaleToWidth";
 import FaqSection from "@/components/landing/FaqSection";
 import CreationModes from "@/components/landing/CreationModes";
-
-const FEATURE_FAQS = [
-  { q: "What features does Committee Record offer?", a: "Committee Record offers committee creation, member management, contribution tracking, payout ordering, payment reminders and offline access to supported records." },
-  { q: "Can I manage multiple committees in one app?", a: "Yes. Committee Record lets you maintain separate records for multiple savings committees and review their details from one dashboard." },
-  { q: "How does Only Me mode work?", a: "Only Me mode allows you to create and manage committee records independently without requiring added members to register." },
-  { q: "Who can I add in Public mode?", a: "Public mode allows you to add eligible contacts who are already registered on the Committee Record platform." },
-  { q: "What is the difference between automatic and manual payout order?", a: "Automatic ordering assigns member receiving positions through the application. Manual ordering allows the organizer to choose each member's position." },
-  { q: "Can I track committee contributions and payments?", a: "Yes. You can review member contribution records, collection schedules and committee progress throughout the duration of your savings committee." },
-  { q: "Does Committee Record send payment reminders?", a: "Yes. Committee Record provides notifications about supported contribution dates, scheduled payouts and other important committee activities." },
-  { q: "Can I access my committee records offline?", a: "Yes. Committee Record provides offline access to supported records. Some shared features and online notifications may require internet connectivity." },
-  { q: "Does payout ordering mean automatic money transfers?", a: "Payout ordering determines when each committee member is scheduled to receive funds. Setting a receiving order does not itself transfer money." },
-  { q: "Can I use Committee Record for Kameti and ROSCA records?", a: "Yes. Committee Record helps manage records for Kameti, ROSCA and compatible savings groups that follow its supported committee structure." },
-] as const;
 import AppDownloadCta from "@/components/AppDownloadCta";
 import AppFooter from "@/components/AppFooter";
+import { getContent, navLabelsFrom } from "@/lib/content";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--f-manrope", display: "swap" });
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--f-dmsans", display: "swap" });
 
+// Text comes from /admin/content/featuresPage; this page keeps the layout, icons and images.
+export const dynamic = "force-dynamic";
+
 const APP_NAME = "Committee Record";
 
-export const metadata: Metadata = {
-  title: "Features",
-  description: `Features of ${APP_NAME}: committee creation, members, contributions, payout order, reminders and offline records.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getContent("seo");
+  return { title: seo.featuresTitle, description: seo.featuresDescription };
+}
 
 const PLAY_URL = "https://play.google.com/store/apps/details?id=com.elexoft.committeerecord";
 
@@ -59,55 +49,18 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
-const TOOLS = [
-  { icon: "file", title: "Committee Creation and Management", body: "Create savings committees with your preferred contribution amounts, starting dates & collection schedules." },
-  { icon: "calendar", title: "Flexible Committee Modes", body: "Choose Only Me or Public mode based on how you want to manage committee records." },
-  { icon: "users", title: "Committee Member Management", body: "Add committee members from your contacts and keep their information organized." },
-  { icon: "refresh", title: "Committee Payout Scheduling", body: "Arrange member receiving positions using automatic or manual payout ordering options." },
-  { icon: "sliders", title: "Contribution and Payment Tracking", body: "Review member contributions, committee cycles and upcoming payouts throughout your savings journey." },
-  { icon: "bell", title: "Committee Payment Reminders", body: "Receive notifications about contribution dates, scheduled payouts and important committee activities." },
-  { icon: "layers", title: "Offline Committee Tracking", body: "Access supported committee records even when an internet connection is unavailable." },
-] as const;
+// Icons by position in each list (the text itself is editable in the admin).
+const TOOL_ICONS: IconName[] = ["file", "calendar", "users", "refresh", "sliders", "bell", "layers"];
+const SETUP_ICONS: IconName[] = ["user", "calendar", "search"];
+const MEMBER_ICONS: IconName[] = ["users", "user", "search"];
+const TRACKING_ICONS: IconName[] = ["file", "refresh", "sliders"];
+const OFFLINE_ICONS: IconName[] = ["file", "layers"];
+const DASHBOARD_ICONS: IconName[] = ["refresh", "calendar", "search"];
+const PAYOUT_IMAGES = ["/landing/2390-229.png", "/landing/2390-236.png"];
 
-const SETUP = [
-  { icon: "user", title: "Set Committee Details", body: "Enter the committee name, contribution amount and starting date to prepare a clear record of your savings committee." },
-  { icon: "calendar", title: "Choose Collection Frequency", body: "Select your preferred collection frequency and organise contribution dates according to the payment schedule agreed by your group." },
-  { icon: "search", title: "Manage Multiple Committees", body: "Maintain separate records for different savings committees and review their details without mixing information between your groups." },
-] as const;
-
-const MEMBERS = [
-  { icon: "users", title: "Add Members from Contacts", body: "Select participants directly from your contact list in Only Me mode without entering their contact information manually." },
-  { icon: "user", title: "Add Registered Members", body: "Choose contacts who are registered on Committee Record when adding participants to a committee in Public mode." },
-  { icon: "search", title: "Review Member Details", body: "Access participant information from your committee records and keep important member details together throughout the committee cycle." },
-] as const;
-
-const PAYOUTS = [
-  { src: "/landing/2390-229.png", title: "Automatic Payout Order", body: "Allow Committee Record to assign receiving positions automatically without having to arrange each committee member's position individually." },
-  { src: "/landing/2390-236.png", title: "Manual Payout Order", body: "Choose each member's receiving position manually and arrange the payout order according to the schedule agreed by your group." },
-] as const;
-
-const TRACKING = [
-  { icon: "file", title: "Contribution Records", body: "Review member contribution details and maintain organised payment records throughout the duration of your savings committee." },
-  { icon: "refresh", title: "Committee Cycles", body: "Check the current committee cycle and follow its progress without searching through separate notebooks or messages." },
-  { icon: "sliders", title: "Upcoming Payouts", body: "View upcoming payout information and check which committee member is scheduled to receive the collected amount next." },
-] as const;
-
-const REMINDERS = [
-  { step: "STEP 01", title: "Contribution Reminders", body: "Receive reminders about upcoming contribution dates and stay informed about your scheduled committee payments." },
-  { step: "STEP 02", title: "Payout Reminders", body: "Keep track of upcoming payout dates and stay updated about your committee's receiving schedule." },
-  { step: "STEP 03", title: "Committee Updates", body: "Receive important notifications about relevant committee activities and updates related to your savings groups." },
-] as const;
-
-const OFFLINE = [
-  { icon: "file", title: "Offline Record Access", body: "Review supported committee records without relying on a continuous internet connection to access your savings group information." },
-  { icon: "layers", title: "Records on the Go", body: "Access supported committee details while travelling or spending time in places where internet connectivity is limited." },
-] as const;
-
-const DASHBOARD = [
-  { icon: "refresh", title: "Ongoing Committees", body: "View your active savings committees and access their contribution information, member details and current committee progress." },
-  { icon: "calendar", title: "Upcoming Committees", body: "Review committees that have not started yet and check their scheduled starting dates and important setup details." },
-  { icon: "search", title: "Next Contribution", body: "Check your next contribution amount and scheduled payment date without searching through multiple committee records." },
-] as const;
+function withIcons<T extends object>(items: readonly T[], icons: IconName[]) {
+  return items.map((item, i) => ({ ...item, icon: icons[i] ?? "file" as IconName }));
+}
 
 const css = [
   "@media (prefers-reduced-motion: no-preference) {",
@@ -131,14 +84,24 @@ const css = [
 
 const heading = { fontFamily: "var(--f-manrope), sans-serif" } as const;
 
-export default function FeaturesPage() {
+export default async function FeaturesPage() {
+  const [T, H] = await Promise.all([getContent("featuresPage"), getContent("header")]);
+  const navLabels = navLabelsFrom(H);
+  const tools = withIcons(T.tools.items, TOOL_ICONS);
+  const setup = withIcons(T.setup.items, SETUP_ICONS);
+  const members = withIcons(T.members.items, MEMBER_ICONS);
+  const tracking = withIcons(T.tracking.items, TRACKING_ICONS);
+  const offline = withIcons(T.offline.items, OFFLINE_ICONS);
+  const dashboard = withIcons(T.dashboard.items, DASHBOARD_ICONS);
+  const payouts = T.payouts.items.map((item, i) => ({ ...item, src: PAYOUT_IMAGES[i] ?? PAYOUT_IMAGES[0] }));
+
   return (
     <div className={`${manrope.variable} ${dmSans.variable} bg-[#fbfaff] text-[#1d1a2e]`} style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <Reveal />
 
       {/* Header */}
-      <SiteNav active="features" overlay />
+      <SiteNav active="features" overlay labels={navLabels} />
 
       {/* Hero: same positions, type and imagery as the landing page hero (desktop); stacked on mobile */}
       <section className="relative z-0 -mt-[70px] overflow-x-clip">
@@ -153,14 +116,14 @@ export default function FeaturesPage() {
                 style={{ left: 448, top: 15, width: 1500 }}
               />
               <h1 className="fx-left absolute m-0 font-extrabold leading-[62px] text-[#201b35]" style={{ left: 55, top: 204, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(56px * var(--lp-fk, 1))", ...heading }}>
-                Committee Management App Features
+                {T.hero.title}
               </h1>
               <p className="fx-left absolute m-0 leading-[24px] text-[#6e6982]" style={{ left: 55, top: 434, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(16px * var(--lp-fk, 1))", fontFamily: "var(--f-dmsans), sans-serif" }}>
-                Explore Committee Record features that help you create savings committees, manage members, track contributions and organize payout schedules. Access the tools you need to maintain your committee records in one simple application.
+                {T.hero.body}
               </p>
               <div className="fx-left absolute flex flex-wrap items-center gap-3" style={{ left: 55, top: 570 }}>
-                <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">Download App</a>
-                <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">Explore Features</a>
+                <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.downloadButton}</a>
+                <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.exploreButton}</a>
               </div>
               <div className="fx-right absolute h-[512px] w-[580px]" style={{ left: 808, top: 175 }}>
                 <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute h-[480px] w-[480px]" style={{ left: 38, top: 16 }} />
@@ -172,14 +135,14 @@ export default function FeaturesPage() {
 
         <div className="relative mx-auto flex w-full flex-col items-center gap-10 px-6 pb-16 pt-[120px] text-center lg:hidden">
           <h1 className="text-[44px] font-extrabold leading-[52px] text-[#201b35]" style={heading}>
-            Committee Management App Features
+            {T.hero.title}
           </h1>
           <p className="max-w-[560px] text-[16px] leading-[24px] text-[#6e6982]" style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
-            Explore Committee Record features that help you create savings committees, manage members, track contributions and organize payout schedules. Access the tools you need to maintain your committee records in one simple application.
+            {T.hero.body}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">Download App</a>
-            <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">Explore Features</a>
+            <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.downloadButton}</a>
+            <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.exploreButton}</a>
           </div>
           <img src="/landing/2385-4.png" alt={`${APP_NAME} app on phones`} className="w-[300px] max-w-full" />
         </div>
@@ -190,19 +153,19 @@ export default function FeaturesPage() {
       {/* Tools grid */}
       <section id="explore" className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-24">
         <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>
-          Explore Our Committee Management Tools
+          {T.tools.title}
         </h2>
         <p className="mx-auto mt-4 max-w-[640px] text-center text-[15px] text-[#5f5c72]">
-          Discover the features of Committee Record that make everyday committee management easier. From setting up a committee to reviewing its progress, find the tools you need in one place.
+          {T.tools.body}
         </p>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {TOOLS.map((t) => (
+          {tools.map((t) => (
             <article key={t.title} data-reveal="" className="lp-hover-card rounded-[20px] border border-[rgba(233,229,243,1)] bg-white p-7 shadow-[0_8px_30px_-22px_rgba(29,26,46,0.35)]">
               <Icon name={t.icon} />
               <h3 className="mt-5 text-[20px] font-bold" style={heading}>{t.title}</h3>
               <p className="mt-3 text-[13px] leading-relaxed text-[#5f5c72]">{t.body}</p>
               <a href="#explore" className="mt-6 inline-block rounded-full border border-[#5B4FD6] px-5 py-1.5 text-[13px] font-semibold text-[#5B4FD6] hover:bg-[#f1eefd]">
-                Explore
+                {T.tools.cardButton}
               </a>
             </article>
           ))}
@@ -211,12 +174,12 @@ export default function FeaturesPage() {
 
       {/* Setup */}
       <section className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-24">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>Create and Organize Your Savings Committees</h2>
+        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.setup.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
-          Set up your committee with the details agreed upon by your group. Committee Record helps you organize important information before the committee cycle begins.
+          {T.setup.body}
         </p>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {SETUP.map((s) => (
+          {setup.map((s) => (
             <article key={s.title} data-reveal="" className="lp-hover-card rounded-[20px] border border-[rgba(233,229,243,1)] bg-white p-7">
               <Icon name={s.icon} />
               <h3 className="mt-5 text-[20px] font-bold" style={heading}>{s.title}</h3>
@@ -232,12 +195,12 @@ export default function FeaturesPage() {
       {/* Members band */}
       <section className="bg-[#f6f5fb] px-6 py-24">
         <div className="mx-auto w-full md:px-10 lg:px-16">
-          <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>Keep Your Committee Members Organized</h2>
+          <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>{T.members.title}</h2>
           <p className="mx-auto mt-4 max-w-[600px] text-center text-[15px] text-[#5f5c72]">
-            Keep every committee detail organized, from the first contribution to the final payout.
+            {T.members.body}
           </p>
           <div className="mt-14 grid gap-10 md:grid-cols-3">
-            {MEMBERS.map((m) => (
+            {members.map((m) => (
               <div key={m.title} className="text-center" data-reveal="">
                 <h3 className="text-[20px] font-bold" style={heading}>{m.title}</h3>
                 <p className="mx-auto mt-3 max-w-[300px] text-[13px] leading-relaxed text-[#5f5c72]">{m.body}</p>
@@ -249,14 +212,14 @@ export default function FeaturesPage() {
 
       {/* Payout schedule */}
       <section className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-20 pt-24">
-        <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>Customize Your Committee Payout Schedule</h2>
+        <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>{T.payouts.title}</h2>
         <p className="mx-auto mt-4 max-w-[1065px] text-center text-[20px] leading-[26px] text-[#6e6982]">
-          Organize your committee receiving schedule with automatic and manual payout ordering. Choose the option that suits your group’s agreed contribution and payout arrangement.
+          {T.payouts.body}
         </p>
         <div className="mt-12 hidden lg:block">
           <ScaleToWidth designWidth={1440} designHeight={620}>
             <div className="relative h-[620px] w-[1440px]">
-              {PAYOUTS.map((p, i) => (
+              {payouts.map((p, i) => (
                 <div key={p.title} className="absolute" style={{ left: 136 + i * 598, top: 0, width: 570 }}>
                   <div className="relative h-[495px] w-[570px] overflow-hidden rounded-[36px] bg-[#ece9fd]" data-reveal="">
                     <img src={p.src} alt={p.title} className={`${i === 0 ? "fx-left" : "fx-right"} absolute left-[147px] top-[36px] h-[550px] w-[275px] max-w-none`} />
@@ -269,7 +232,7 @@ export default function FeaturesPage() {
           </ScaleToWidth>
         </div>
         <div className="mt-12 grid gap-10 lg:hidden">
-          {PAYOUTS.map((p, i) => (
+          {payouts.map((p, i) => (
             <div key={p.title} className="text-center">
               <div className="relative mx-auto h-[495px] w-full max-w-[570px] overflow-hidden rounded-[36px] bg-[#ece9fd]" data-reveal="">
                 <img src={p.src} alt={p.title} className={`${i === 0 ? "fx-left" : "fx-right"} absolute left-[calc(50%-137.5px)] top-[36px] h-[550px] w-[275px] max-w-none`} />
@@ -283,12 +246,12 @@ export default function FeaturesPage() {
 
       {/* Tracking */}
       <section className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-24">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>Track Committee Contributions &amp; Payments</h2>
+        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.tracking.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
-          Maintain organized records throughout your committee cycle. Review member contributions, collection information and scheduled payouts using the committee contribution tracking feature.
+          {T.tracking.body}
         </p>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {TRACKING.map((t) => (
+          {tracking.map((t) => (
             <article key={t.title} data-reveal="" className="lp-hover-card rounded-[20px] border border-[rgba(233,229,243,1)] bg-white p-7">
               <Icon name={t.icon} />
               <h3 className="mt-5 text-[20px] font-bold" style={heading}>{t.title}</h3>
@@ -301,12 +264,12 @@ export default function FeaturesPage() {
       {/* Reminders band */}
       <section className="bg-[#f6f5fb] px-6 py-24">
         <div className="mx-auto w-full md:px-10 lg:px-16">
-          <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>Stay Informed with Committee Payment Reminders</h2>
+          <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>{T.reminders.title}</h2>
           <p className="mx-auto mt-4 max-w-[640px] text-center text-[15px] text-[#5f5c72]">
-            Keep track of important committee dates with helpful notifications. Receive reminders about upcoming contributions, payout schedules and other committee activities.
+            {T.reminders.body}
           </p>
           <div className="mt-14 grid gap-10 md:grid-cols-3">
-            {REMINDERS.map((r) => (
+            {T.reminders.items.map((r) => (
               <div key={r.title} data-reveal="">
                 <p className="text-[11px] font-bold tracking-[0.1em] text-[#5B4FD6]">{r.step}</p>
                 <h3 className="mt-2 text-[20px] font-bold" style={heading}>{r.title}</h3>
@@ -319,12 +282,12 @@ export default function FeaturesPage() {
 
       {/* Offline */}
       <section className="mx-auto w-full md:px-10 lg:px-16 px-6 py-24">
-        <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>Access Committee Records Without Internet</h2>
+        <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>{T.offline.title}</h2>
         <p className="mx-auto mt-4 max-w-[640px] text-center text-[15px] text-[#5f5c72]">
-          An internet connection is not always available when you need to check your records. Committee Record offers an offline first experience for supported record management activities.
+          {T.offline.body}
         </p>
         <div className="mt-12 grid gap-5 md:grid-cols-2">
-          {OFFLINE.map((o) => (
+          {offline.map((o) => (
             <article key={o.title} data-reveal="" className="lp-hover-card rounded-[20px] border border-[rgba(233,229,243,1)] bg-white p-7">
               <Icon name={o.icon} />
               <h3 className="mt-5 text-[20px] font-bold" style={heading}>{o.title}</h3>
@@ -332,17 +295,17 @@ export default function FeaturesPage() {
             </article>
           ))}
         </div>
-        <p className="mt-6 text-[12px] text-[#7a7790]">Some shared features and online notifications may require an internet connection.</p>
+        <p className="mt-6 text-[12px] text-[#7a7790]">{T.offline.note}</p>
       </section>
 
       {/* Dashboard */}
       <section className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-24">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>View Your Committee Management Dashboard</h2>
+        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.dashboard.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
-          Get a clear overview of your savings committees from one dashboard. Check active groups, review upcoming committees and access important contribution information.
+          {T.dashboard.body}
         </p>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {DASHBOARD.map((d) => (
+          {dashboard.map((d) => (
             <article key={d.title} data-reveal="" className="lp-hover-card rounded-[20px] border border-[rgba(233,229,243,1)] bg-white p-7">
               <Icon name={d.icon} />
               <h3 className="mt-5 text-[20px] font-bold" style={heading}>{d.title}</h3>
@@ -355,16 +318,16 @@ export default function FeaturesPage() {
       {/* Dark intro band (separate section) */}
       <section className="bg-[#2a2456] px-6 py-20 text-white">
         <div className="mx-auto max-w-[760px] text-center">
-          <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>Manage Different Types of Savings Committees</h2>
+          <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.darkBand.title}</h2>
           <p className="mx-auto mt-4 max-w-[640px] text-[14px] leading-relaxed text-[#c9c4e0]">
-            Committee Record supports record management for comparable traditional savings groups. Use its features to maintain kameti, ROSCA or savings circle records that follow a rotating contribution and payout arrangement. Organized records help you review committee progress but do not guarantee that members will meet their obligations.
+            {T.darkBand.body}
           </p>
         </div>
       </section>
 
       {/* FAQ: shared component, same as the landing page */}
       <section className="w-full bg-white px-6 py-24 md:px-10 lg:px-16">
-        <FaqSection items={FEATURE_FAQS} />
+        <FaqSection title={T.faq.title} items={T.faq.items} />
       </section>
 
       {/* CTA: shared download panel */}

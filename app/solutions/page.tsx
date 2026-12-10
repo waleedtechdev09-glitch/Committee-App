@@ -9,28 +9,20 @@ import CreationModes from "@/components/landing/CreationModes";
 import { TraditionsSection } from "@/components/landing/FigmaLanding";
 import AppDownloadCta from "@/components/AppDownloadCta";
 import AppFooter from "@/components/AppFooter";
-
-const SOLUTION_FAQS = [
-  { q: "Who can use Committee Record?", a: "Committee Record is designed for adult committee organizers and members who need to maintain records for existing savings groups." },
-  { q: "Can I keep personal committee records without an account?", a: "Yes. Only Me mode allows organizers to maintain personal committee records without creating an account or requiring members to register." },
-  { q: "Can families use Committee Record?", a: "Yes. Adult family members can maintain existing committee records and review contribution information, member details and agreed payout schedules." },
-  { q: "Is Committee Record suitable for workplace committees?", a: "Yes. Committee Record helps adult organizers maintain colleague information, contribution dates and receiving schedules for existing workplace savings committees." },
-  { q: "What types of committee records does the app support?", a: "Committee Record supports Kameti, Bachat Committee and compatible rotating savings group records that follow its supported committee structure." },
-  { q: "Can collection and payout frequencies be different?", a: "Yes. Committee Record provides separate collection and payout schedule settings to accommodate different contribution timings and receiving arrangements." },
-  { q: "Does Committee Record hold or transfer money?", a: "No. Committee Record maintains committee records only. Members exchange money outside the application according to their own arrangements." },
-  { q: "Are recorded payments proof of payment?", a: "No. Recorded payment statuses represent information entered into the application and do not independently confirm that money has been received." },
-  { q: "What is the minimum age to use Committee Record?", a: "Users must be at least 18 years old according to the Committee Record Terms and Conditions." },
-] as const;
+import { getContent, navLabelsFrom } from "@/lib/content";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--f-manrope", display: "swap" });
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--f-dmsans", display: "swap" });
 
+// Text comes from /admin/content/solutionsPage; this page keeps the layout, icons and anchors.
+export const dynamic = "force-dynamic";
+
 const APP_NAME = "Committee Record";
 
-export const metadata: Metadata = {
-  title: "Solutions",
-  description: `Solutions from ${APP_NAME} for personal records, families, friends, workplace savings committees and committee organizers.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getContent("seo");
+  return { title: seo.solutionsTitle, description: seo.solutionsDescription };
+}
 
 type IconName = "calendar" | "users" | "file" | "refresh" | "bell" | "layers" | "sliders" | "clock" | "search" | "user";
 
@@ -57,53 +49,20 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
-const SOLUTIONS = [
-  { id: "personal", icon: "file", title: "Personal Committee Records", body: "Maintain your committee records independently and keep member details organized without requiring participants to register." },
-  { id: "family", icon: "users", title: "Family Savings Committees", body: "Keep family contribution records, member information and scheduled receiving dates together in one organized place." },
-  { id: "friends", icon: "users", title: "Friends Savings Committees", body: "Maintain committee records for your adult friends and review their contributions and agreed receiving positions." },
-  { id: "workplace", icon: "calendar", title: "Workplace Savings Committees", body: "Organize colleague information, collection schedules and payout dates for existing savings committees at your workplace." },
-  { id: "organizers", icon: "sliders", title: "Solutions for Committee Organizers", body: "Maintain multiple committee records and review member information, payment statuses and important dates from one dashboard." },
-  { id: "shared", icon: "layers", title: "Shared Committee Records", body: "Maintain shared records involving registered contacts and review committee information through the Public committee mode." },
-] as const;
+// Icons and anchors by position (the text itself is editable in the admin).
+const FINDER_ICONS: IconName[] = ["file", "users", "users", "calendar", "sliders", "layers"];
+const FINDER_ANCHORS = ["personal", "family", "friends", "workplace", "organizers", "shared"];
+const PERSONAL_ICONS: IconName[] = ["refresh", "search"];
+const FAMILY_ICONS: IconName[] = ["users", "calendar"];
+const FRIENDS_ICONS: IconName[] = ["refresh", "search"];
+const WORKPLACE_ICONS: IconName[] = ["refresh", "search", "clock"];
+const ORGANIZER_ICONS: IconName[] = ["refresh", "search"];
+const PAPER_ICONS: IconName[] = ["refresh", "calendar", "file"];
+const RELATED_ICONS: IconName[] = ["users", "calendar", "file", "bell"];
 
-const PERSONAL = [
-  { icon: "refresh", title: "Set Committee Details", body: "Enter the committee name, contribution amount and starting date to prepare a clear record of your savings committee." },
-  { icon: "search", title: "Manage Multiple Committees", body: "Maintain separate records for different savings committees and review their details without mixing information between your groups." },
-] as const;
-
-const FAMILY = [
-  { icon: "users", title: "Keep Family Contributions Together", body: "Record each family member's contributions in one place so everyone can see what has been paid and what is still due." },
-  { icon: "calendar", title: "Track Family Receiving Dates", body: "Keep agreed receiving dates visible so family committees run smoothly from one cycle to the next." },
-] as const;
-
-const FRIENDS = [
-  { icon: "refresh", title: "Keep Group Information Together", body: "Organize member details, contribution amounts and scheduled receiving positions without searching through old conversations or separate written records." },
-  { icon: "search", title: "Maintain Shared Committee Records", body: "Use Public mode for existing groups of registered contacts who need access to relevant committee information and payment statuses." },
-] as const;
-
-const WORKPLACE = [
-  { icon: "refresh", title: "Organize Colleague Records", body: "Keep committee member information and contribution records together without maintaining a separate register for every colleague in your group." },
-  { icon: "search", title: "Review Collection and Payout Dates", body: "Check agreed collection dates and scheduled payout turns to keep workplace committee records organized throughout the committee cycle." },
-  { icon: "clock", title: "Organize Receiving Schedules", body: "Maintain agreed receiving positions and review upcoming payout dates without repeatedly searching through separate committee registers or written schedules." },
-] as const;
-
-const ORGANIZERS = [
-  { icon: "refresh", title: "Manage Multiple Committees", body: "Review ongoing and upcoming committees through one dashboard without mixing member information or contribution records between different savings groups." },
-  { icon: "search", title: "Review Committee Payment Status", body: "Check recorded contribution statuses and upcoming payment dates to understand which committee records require your attention as an organizer." },
-] as const;
-
-const PAPER = [
-  { icon: "refresh", title: "Digital Committee Khata", body: "Maintain member details, contribution records and payout information digitally instead of keeping important committee entries in separate paper registers." },
-  { icon: "calendar", title: "Flexible Committee Scheduling", body: "Keep collection and payout schedules separate when your savings group follows different timings for member contributions and receiving turns." },
-  { icon: "file", title: "Organized Contribution Records", body: "Review recorded payments alongside their committee details to keep track of contribution information throughout each savings group cycle." },
-] as const;
-
-const RELATED = [
-  { icon: "users", title: "Member Management", body: "Keep participant details together and maintain organized member records for different types of savings committees." },
-  { icon: "calendar", title: "Payout Scheduling", body: "Review scheduled receiving positions and maintain the payout order agreed upon by your committee members." },
-  { icon: "file", title: "Contribution Tracking", body: "Maintain member contribution records and review payment information throughout the duration of your savings committee." },
-  { icon: "bell", title: "Committee Reminders", body: "Stay informed about important contribution dates, upcoming receiving turns and relevant activities within your committees." },
-] as const;
+function withIcons<T extends object>(items: readonly T[], icons: IconName[]) {
+  return items.map((item, i) => ({ ...item, icon: icons[i] ?? ("file" as IconName) }));
+}
 
 const css = [
   "@media (prefers-reduced-motion: no-preference) {",
@@ -127,7 +86,9 @@ const css = [
 
 const heading = { fontFamily: "var(--f-manrope), sans-serif" } as const;
 
-function CardGrid({ items }: { items: ReadonlyArray<{ icon: IconName; title: string; body: string }> }) {
+type CardItem = { icon: IconName; title: string; body: string };
+
+function CardGrid({ items }: { items: ReadonlyArray<CardItem> }) {
   return (
     <div className={`mt-10 grid w-full gap-5 md:grid-cols-2 ${items.length > 2 ? "lg:grid-cols-3" : ""}`}>
       {items.map((c) => (
@@ -141,14 +102,25 @@ function CardGrid({ items }: { items: ReadonlyArray<{ icon: IconName; title: str
   );
 }
 
-export default function SolutionsPage() {
+export default async function SolutionsPage() {
+  const [T, H] = await Promise.all([getContent("solutionsPage"), getContent("header")]);
+  const navLabels = navLabelsFrom(H);
+  const finder = withIcons(T.finder.items, FINDER_ICONS).map((s, i) => ({ ...s, id: FINDER_ANCHORS[i] ?? `solution-${i + 1}` }));
+  const personal = withIcons(T.personal.items, PERSONAL_ICONS);
+  const family = withIcons(T.family.items, FAMILY_ICONS);
+  const friends = withIcons(T.friends.items, FRIENDS_ICONS);
+  const workplace = withIcons(T.workplace.items, WORKPLACE_ICONS);
+  const organizers = withIcons(T.organizers.items, ORGANIZER_ICONS);
+  const paper = withIcons(T.paper.items, PAPER_ICONS);
+  const related = withIcons(T.related.items, RELATED_ICONS);
+
   return (
     <div className={`${manrope.variable} ${dmSans.variable} bg-[#fbfaff] text-[#1d1a2e]`} style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <Reveal />
 
       {/* Header */}
-      <SiteNav active="solutions" overlay />
+      <SiteNav active="solutions" overlay labels={navLabels} />
 
       {/* Hero: same layout as the Features hero (desktop and mobile), with solutions content */}
       <section className="relative z-0 -mt-[70px] overflow-x-clip">
@@ -163,14 +135,14 @@ export default function SolutionsPage() {
                 style={{ left: 448, top: 15, width: 1500 }}
               />
               <h1 className="fx-left absolute m-0 font-extrabold leading-[62px] text-[#201b35]" style={{ left: 55, top: 204, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(56px * var(--lp-fk, 1))", ...heading }}>
-                Committee Savings Solutions for Every Group
+                {T.hero.title}
               </h1>
               <p className="fx-left absolute m-0 leading-[24px] text-[#6e6982]" style={{ left: 55, top: 434, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(16px * var(--lp-fk, 1))", fontFamily: "var(--f-dmsans), sans-serif" }}>
-                Committee Record offers committee savings solutions for personal records, families, friends and workplace groups. Keep member details, contribution records and payout schedules organized without relying on separate notebooks or scattered messages.
+                {T.hero.body}
               </p>
               <div className="fx-left absolute flex flex-wrap items-center gap-3" style={{ left: 55, top: 570 }}>
-                <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">Explore Solutions</a>
-                <Link href="/features" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">View Features</Link>
+                <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.exploreButton}</a>
+                <Link href="/features" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.featuresButton}</Link>
               </div>
               <div className="fx-right absolute h-[512px] w-[580px]" style={{ left: 808, top: 175 }}>
                 <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute h-[480px] w-[480px]" style={{ left: 38, top: 16 }} />
@@ -182,14 +154,14 @@ export default function SolutionsPage() {
 
         <div className="relative mx-auto flex w-full flex-col items-center gap-10 px-6 pb-16 pt-[120px] text-center lg:hidden">
           <h1 className="text-[44px] font-extrabold leading-[52px] text-[#201b35]" style={heading}>
-            Committee Savings Solutions for Every Group
+            {T.hero.title}
           </h1>
           <p className="max-w-[560px] text-[16px] leading-[24px] text-[#6e6982]" style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
-            Committee Record offers committee savings solutions for personal records, families, friends and workplace groups. Keep member details, contribution records and payout schedules organized without relying on separate notebooks or scattered messages.
+            {T.hero.body}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">Explore Solutions</a>
-            <Link href="/features" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">View Features</Link>
+            <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.exploreButton}</a>
+            <Link href="/features" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.featuresButton}</Link>
           </div>
           <img src="/landing/2385-4.png" alt={`${APP_NAME} app on phones`} className="w-[300px] max-w-full" />
         </div>
@@ -200,19 +172,19 @@ export default function SolutionsPage() {
       {/* Solution finder */}
       <section id="explore" className="mx-auto w-full px-6 pb-24 md:px-10 lg:px-16">
         <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>
-          Find the Right Solution for Your Committee
+          {T.finder.title}
         </h2>
         <p className="mx-auto mt-4 max-w-[640px] text-center text-[15px] text-[#5f5c72]">
-          Different savings groups have different record keeping needs. Committee Record provides a simple way to maintain committee information based on how your group works.
+          {T.finder.body}
         </p>
         <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {SOLUTIONS.map((s) => (
+          {finder.map((s) => (
             <article key={s.id} data-reveal="" className="lp-hover-card rounded-[20px] border border-[rgba(233,229,243,1)] bg-white p-7 shadow-[0_8px_30px_-22px_rgba(29,26,46,0.35)]">
               <Icon name={s.icon} />
               <h3 className="mt-5 text-[20px] font-bold" style={heading}>{s.title}</h3>
               <p className="mt-3 text-[13px] leading-relaxed text-[#5f5c72]">{s.body}</p>
               <a href={`#${s.id}`} className="mt-6 inline-block rounded-full border border-[#5B4FD6] px-5 py-1.5 text-[13px] font-semibold text-[#5B4FD6] hover:bg-[#f1eefd]">
-                Explore
+                {T.finder.exploreButton}
               </a>
             </article>
           ))}
@@ -221,50 +193,50 @@ export default function SolutionsPage() {
 
       {/* Personal */}
       <section id="personal" className="mx-auto w-full scroll-mt-[90px] px-6 pb-24 md:px-10 lg:px-16">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>Manage Personal Committee Records</h2>
+        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.personal.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
-          You may prefer to maintain committee records yourself without asking every member to install an application. Committee Record provides an independent record keeping option.
+          {T.personal.body}
         </p>
-        <CardGrid items={PERSONAL} />
+        <CardGrid items={personal} />
       </section>
 
       {/* Family */}
       <section id="family" className="mx-auto w-full scroll-mt-[90px] px-6 pb-24 md:px-10 lg:px-16">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>Organize Family Savings Committees</h2>
+        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.family.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
-          Family committees often run on trust and regular contributions. Keep every family member&apos;s records and receiving dates in one organized place.
+          {T.family.body}
         </p>
-        <CardGrid items={FAMILY} />
+        <CardGrid items={family} />
       </section>
 
       {/* Friends */}
       <section id="friends" className="bg-[#f6f5fb] px-6 py-24 scroll-mt-[90px]">
         <div className="mx-auto w-full md:px-10 lg:px-16">
-          <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>Simplify Committee Records Among Friends</h2>
+          <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.friends.title}</h2>
           <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
-            Keeping committee information in group messages can make important details difficult to find. Maintain a separate record of your group&apos;s contributions and receiving schedules.
+            {T.friends.body}
           </p>
-          <CardGrid items={FRIENDS} />
+          <CardGrid items={friends} />
         </div>
       </section>
 
       {/* Workplace */}
       <section id="workplace" className="mx-auto w-full scroll-mt-[90px] px-6 pb-24 md:px-10 lg:px-16">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>Manage Workplace Savings Committee Records</h2>
+        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.workplace.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
-          You may prefer to maintain committee records yourself without asking every member to install an application. Committee Record provides an independent record keeping option.
+          {T.workplace.body}
         </p>
-        <CardGrid items={WORKPLACE} />
+        <CardGrid items={workplace} />
       </section>
 
       {/* Organizers */}
       <section id="organizers" className="bg-[#f6f5fb] px-6 py-24 scroll-mt-[90px]">
         <div className="mx-auto w-full md:px-10 lg:px-16">
-          <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>Record Management Solutions for Committee Organizers</h2>
+          <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.organizers.title}</h2>
           <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
-            Managing several committees means keeping track of more members, contributions and receiving dates. Committee Record helps organizers maintain separate records for each group.
+            {T.organizers.body}
           </p>
-          <CardGrid items={ORGANIZERS} />
+          <CardGrid items={organizers} />
         </div>
       </section>
 
@@ -275,12 +247,12 @@ export default function SolutionsPage() {
             <img src="/landing/paper-register.svg" alt="A handwritten paper register beside the Committee Khata screen in Committee Record" className="fx-left w-full max-w-[520px]" />
           </div>
           <div>
-            <h2 className="text-[40px] font-extrabold leading-[46px] tracking-tight" style={heading}>Move from Paper Registers to Digital Committee Records</h2>
+            <h2 className="text-[40px] font-extrabold leading-[46px] tracking-tight" style={heading}>{T.paper.title}</h2>
             <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-[#5f5c72]">
-              Finding an old payment entry in a handwritten register can take time. Committee Record offers a digital alternative for keeping your committee information organized.
+              {T.paper.body}
             </p>
             <div className="mt-10 space-y-8">
-              {PAPER.map((p) => (
+              {paper.map((p) => (
                 <div key={p.title} data-reveal="" className="flex gap-5">
                   <Icon name={p.icon} />
                   <div>
@@ -305,9 +277,9 @@ export default function SolutionsPage() {
       {/* Dark band: what the app does and does not do with money */}
       <section className="bg-[#2a2456] px-6 py-20 text-white">
         <div className="mx-auto max-w-[1100px] text-center">
-          <h2 className="text-[40px] font-extrabold leading-[48px] tracking-tight md:whitespace-nowrap" style={heading}>Keep Committee Records Without Handling Money</h2>
+          <h2 className="text-[40px] font-extrabold leading-[48px] tracking-tight md:whitespace-nowrap" style={heading}>{T.darkBand.title}</h2>
           <p className="mx-auto mt-4 max-w-[800px] text-[15px] leading-relaxed text-[#c9c4e0]">
-            Committee Record is a record keeping application. It does not hold, transfer or guarantee funds. Members exchange money outside the app. Recorded payment statuses help organize committee information but do not serve as proof that a payment has been received.
+            {T.darkBand.body}
           </p>
         </div>
       </section>
@@ -319,12 +291,12 @@ export default function SolutionsPage() {
             <img src="/landing/mobile.svg" alt="Committee Record app showing a list of committees" className="fx-right w-full max-w-[300px]" />
           </div>
           <div>
-            <h2 className="text-[40px] font-extrabold leading-[46px] tracking-tight" style={heading}>Explore Related Committee Management Features</h2>
+            <h2 className="text-[40px] font-extrabold leading-[46px] tracking-tight" style={heading}>{T.related.title}</h2>
             <p className="mt-4 max-w-[560px] text-[15px] leading-relaxed text-[#5f5c72]">
-              Find the tools that support your committee record management needs. Each feature helps organize a different part of your existing savings arrangement.
+              {T.related.body}
             </p>
             <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2">
-              {RELATED.map((r) => (
+              {related.map((r) => (
                 <div key={r.title} data-reveal="">
                   <Icon name={r.icon} />
                   <h3 className="mt-5 text-[18px] font-bold" style={heading}>{r.title}</h3>
@@ -338,7 +310,7 @@ export default function SolutionsPage() {
 
       {/* FAQ: shared component, same as the landing and features pages */}
       <section className="w-full bg-white px-6 py-24 md:px-10 lg:px-16">
-        <FaqSection items={SOLUTION_FAQS} />
+        <FaqSection title={T.faq.title} items={T.faq.items} />
       </section>
 
       {/* CTA: shared download panel */}

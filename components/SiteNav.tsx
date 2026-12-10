@@ -7,7 +7,19 @@ import { useEffect, useState } from "react";
  * Matches the landing page header: same logo, link sizes, and Contact us button with arrow.
  * With `overlay`, it is fixed over the page: transparent at the top (so background lines show through),
  * and tinted once the page is scrolled, like the landing header. */
-export default function SiteNav({ active, overlay = false }: { active?: "features" | "solutions" | "blog" | "privacy"; overlay?: boolean }) {
+export type NavLabels = { features: string; solutions: string; blog: string; download: string; privacy: string; button: string };
+
+const DEFAULT_LABELS: NavLabels = { features: "Features", solutions: "Solutions", blog: "Blog", download: "Download", privacy: "Privacy Policy", button: "Contact us" };
+
+export default function SiteNav({
+  active,
+  overlay = false,
+  labels = DEFAULT_LABELS,
+}: {
+  active?: "features" | "solutions" | "blog" | "download" | "privacy";
+  overlay?: boolean;
+  labels?: NavLabels;
+}) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -18,7 +30,7 @@ export default function SiteNav({ active, overlay = false }: { active?: "feature
     return () => window.removeEventListener("scroll", onScroll);
   }, [overlay]);
 
-  const linkClass = (key: "features" | "solutions" | "blog" | "privacy") =>
+  const linkClass = (key: "features" | "solutions" | "blog" | "download" | "privacy") =>
     active === key ? "text-[#5B4FD6]" : "text-[#4d4a63] hover:text-[#5B4FD6]";
   const transparent = overlay && !scrolled;
 
@@ -36,21 +48,19 @@ export default function SiteNav({ active, overlay = false }: { active?: "feature
         </Link>
         <nav className="hidden items-center gap-[60px] text-[14px] md:flex">
           <Link href="/features" className={linkClass("features")} aria-current={active === "features" ? "page" : undefined}>
-            Features
+            {labels.features}
           </Link>
           <Link href="/solutions" className={linkClass("solutions")} aria-current={active === "solutions" ? "page" : undefined}>
-            Solutions
+            {labels.solutions}
           </Link>
-          <Link href="/blog" className={linkClass("blog")} aria-current={active === "blog" ? "page" : undefined}>Blog</Link>
-          <Link href="/privacy" className={linkClass("privacy")} aria-current={active === "privacy" ? "page" : undefined}>
-            Privacy Policy
-          </Link>
+          <Link href="/blog" className={linkClass("blog")} aria-current={active === "blog" ? "page" : undefined}>{labels.blog}</Link>
+          <Link href="/download" className={linkClass("download")} aria-current={active === "download" ? "page" : undefined}>{labels.download}</Link>
         </nav>
         <Link
           href="/#contact"
           className="group flex h-[41px] w-[131px] items-center justify-center gap-2 rounded-full bg-[#5B4FD6] text-[14px] font-semibold text-white hover:bg-[#4a40c0]"
         >
-          Contact us
+          {labels.button}
           <img
             src="/landing/2370-89.svg"
             alt=""

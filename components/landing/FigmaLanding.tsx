@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import tree from "./landing-tree.json";
 import { boxOverrides, headerTextOverrides, imageOverrides } from "./overrides";
-import SiteNav from "@/components/SiteNav";
+import SiteNav, { type NavLabels } from "@/components/SiteNav";
 import Reveal from "./Reveal";
 import CountUp from "./CountUp";
 import ScaleToWidth from "./ScaleToWidth";
@@ -330,12 +330,23 @@ function replaceSharedBlocks(n: LNode): LNode {
 
 const sections = [heroFinal, ...modeSections].map(replaceFaq).map(replaceSharedBlocks).map(tagFloatImages);
 
-export default function FigmaLanding() {
+// Replaces the text of any block that has a saved override (set in /admin/content/home-text).
+function mapText(n: LNode, ov: Record<string, string>): LNode {
+  if (n.k === "text") {
+    const t = n.runs.map((r) => r.x).join("").trim();
+    return t && ov[t] !== undefined ? { ...n, runs: [{ x: ov[t] }] } : n;
+  }
+  if (n.k === "img") return n;
+  return { ...n, c: n.c?.map((c) => mapText(c, ov)) } as LNode;
+}
+
+export default function FigmaLanding({ overrides = {}, navLabels }: { overrides?: Record<string, string>; navLabels?: NavLabels }) {
+  const view = Object.keys(overrides).length ? sections.map((s) => mapText(s, overrides)) : sections;
   return (
     <>
       <Reveal />
       <style dangerouslySetInnerHTML={{ __html: "@media (prefers-reduced-motion: no-preference) {\n  @keyframes lp-rise { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }\n  .lp-mock { animation: lp-rise 0.9s ease-out both; }\n  @keyframes lp-from-left { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }\n  @keyframes lp-from-right { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }\n  @keyframes lp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }\n  .lp-float-a { animation: lp-float 5s ease-in-out infinite; }\n  .lp-float-b { animation: lp-float 6s ease-in-out 1.2s infinite; }\n  .lp-fade-left { animation: lp-from-left 1s ease-out both; }\n  .lp-fade-right { animation: lp-from-right 1s ease-out 0.15s both; }\n  .lp-card-left { animation: lp-from-left 1s ease-out both; }\n  .lp-card-right { animation: lp-from-right 1s ease-out both; }\n  [data-reveal]:not(.lp-in) { animation-play-state: paused; }\n}\n.lp-hover-card { transition: translate 0.35s ease, box-shadow 0.35s ease; }\n.lp-hover-card:hover { translate: 0 -8px; box-shadow: 0 20px 40px -24px rgba(91, 79, 214, 0.45); }\n.lp-store-badge { transition: translate 0.3s ease, box-shadow 0.3s ease; }\n.lp-store-badge:hover { translate: 0 -4px; box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.55); }\n.lp-cta-arrow { transition: translate 0.3s ease; }\n.lp-cta:hover .lp-cta-arrow { translate: 6px 0; }" }} />
-      <SiteNav overlay />
+      <SiteNav overlay labels={navLabels} />
       {/* The whole design scales to the browser width on desktop; background layers span the full frame. */}
       <ScaleToWidth designWidth={t.width} designHeight={t.height}>
         {t.children.map((child, i) =>
@@ -360,7 +371,7 @@ export default function FigmaLanding() {
           )}
         </div>
         <div className="relative" style={{ width: t.width, height: t.height }}>
-          {sections.map((child, i) => (
+          {view.map((child, i) => (
             <Node key={i} n={child} />
           ))}
         </div>
