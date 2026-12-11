@@ -13,6 +13,7 @@ function scaleScript(designWidth: number, designHeight: number) {
 var W=${designWidth},H=${designHeight},G=${TEXT_GROWTH};
 var w=document.currentScript.parentElement;
 var f=w.querySelector("[data-lp-frame]");
+if(!f)return;
 function u(){
   var c=w.clientWidth||document.documentElement.clientWidth;
   var k=Math.max(1,c/W), fill=k>1;
@@ -70,7 +71,6 @@ export default function ScaleToWidth({
       className="relative w-full"
       style={{ height: designHeight * scale, "--lp-fk": fk } as CSSProperties}
     >
-      <script dangerouslySetInnerHTML={{ __html: scaleScript(designWidth, designHeight) }} />
       <div
         data-lp-frame=""
         className="absolute top-0"
@@ -84,6 +84,8 @@ export default function ScaleToWidth({
       >
         {children}
       </div>
+      {/* Placed after the frame so the inline script can find it when it runs. */}
+      <script dangerouslySetInnerHTML={{ __html: scaleScript(designWidth, designHeight) }} />
     </div>
   );
 }
