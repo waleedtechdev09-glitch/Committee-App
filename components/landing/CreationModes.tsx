@@ -13,7 +13,7 @@ const heading = { fontFamily: "var(--f-manrope), sans-serif" } as const;
 export default function CreationModes() {
   return (
     <section className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-20">
-      <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>Choose Between Personal &amp; Shared Committee Records</h2>
+      <h2 className="text-center text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>Choose Between Personal &amp; Shared Committee Records</h2>
       <p className="mx-auto mt-4 max-w-[1065px] text-center text-[20px] leading-[26px] text-[#6e6982]">
         Some organizers prefer to maintain committee records themselves while others need registered participants to access relevant group information. Committee Record offers two options.
       </p>

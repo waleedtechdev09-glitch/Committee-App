@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope, DM_Sans } from "next/font/google";
 import Reveal from "@/components/landing/Reveal";
+import HeroMotion from "@/components/landing/HeroMotion";
 import SiteNav from "@/components/SiteNav";
 import ScaleToWidth from "@/components/landing/ScaleToWidth";
 import FaqSection from "@/components/landing/FaqSection";
@@ -99,6 +100,7 @@ export default async function FeaturesPage() {
     <div className={`${manrope.variable} ${dmSans.variable} bg-[#fbfaff] text-[#1d1a2e]`} style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <Reveal />
+      <HeroMotion />
 
       {/* Header */}
       <SiteNav active="features" overlay labels={navLabels} />
@@ -115,36 +117,40 @@ export default async function FeaturesPage() {
                 className="pointer-events-none absolute max-w-none"
                 style={{ left: 448, top: 15, width: 1500 }}
               />
-              <h1 className="fx-left absolute m-0 font-extrabold leading-[62px] text-[#201b35]" style={{ left: 55, top: 204, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(56px * var(--lp-fk, 1))", ...heading }}>
+              <h1 className="hm-text hm-d1 absolute m-0 font-extrabold leading-[62px] text-[#201b35]" style={{ left: 55, top: 204, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(56px * var(--lp-fk, 1))", ...heading }}>
                 {T.hero.title}
               </h1>
-              <p className="fx-left absolute m-0 leading-[24px] text-[#6e6982]" style={{ left: 55, top: 434, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(16px * var(--lp-fk, 1))", fontFamily: "var(--f-dmsans), sans-serif" }}>
+              <p className="hm-text hm-d2 absolute m-0 leading-[24px] text-[#6e6982]" style={{ left: 55, top: 434, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(16px * var(--lp-fk, 1))", fontFamily: "var(--f-dmsans), sans-serif" }}>
                 {T.hero.body}
               </p>
-              <div className="fx-left absolute flex flex-wrap items-center gap-3" style={{ left: 55, top: 570 }}>
+              <div className="hm-text hm-d3 absolute flex flex-wrap items-center gap-3" style={{ left: 55, top: 570 }}>
                 <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.downloadButton}</a>
                 <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.exploreButton}</a>
               </div>
               <div className="fx-right absolute h-[512px] w-[580px]" style={{ left: 808, top: 175 }}>
                 <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute h-[480px] w-[480px]" style={{ left: 38, top: 16 }} />
-                <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="absolute h-[512px] w-[501px] max-w-none" style={{ left: 27, top: 0 }} />
+                <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="hero-tilt absolute h-[512px] w-[501px] max-w-none" style={{ left: 27, top: 0 }} />
               </div>
             </div>
           </ScaleToWidth>
         </div>
 
-        <div className="relative mx-auto flex w-full flex-col items-center gap-10 px-6 pb-16 pt-[120px] text-center min-[1440px]:hidden">
-          <h1 className="text-[44px] font-extrabold leading-[52px] text-[#201b35]" style={heading}>
+        <div className="relative mx-auto flex w-full flex-col items-start gap-6 overflow-hidden px-6 pb-12 pt-[170px] text-left min-[1440px]:hidden">
+          <div className="relative mx-auto mt-2 flex w-full max-w-[380px] items-center justify-center">
+            <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute w-[88%]" />
+            <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="relative w-[84%] max-w-full" />
+          </div>
+          <img src="/landing/2376-1281.svg" alt="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[-10px] w-[190%] max-w-none -translate-x-1/2 opacity-60" />
+          <h1 className="relative text-[34px] md:text-[40px] font-extrabold leading-[40px] md:leading-[46px] text-[#201b35]" style={heading}>
             {T.hero.title}
           </h1>
-          <p className="max-w-[560px] text-[16px] leading-[24px] text-[#6e6982]" style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
+          <p className="relative max-w-[560px] text-[16px] leading-[24px] text-[#6e6982]" style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
             {T.hero.body}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.downloadButton}</a>
-            <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.exploreButton}</a>
+          <div className="relative grid w-full grid-cols-2 gap-3">
+            <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" className="flex h-[52px] items-center justify-center rounded-full bg-[#5B4FD6] px-4 text-[15px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.downloadButton}</a>
+            <a href="#explore" className="flex h-[52px] items-center justify-center rounded-full bg-[#ece9fd] px-4 text-[15px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.exploreButton}</a>
           </div>
-          <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="w-[300px] max-w-full" />
         </div>
       </section>
 
@@ -152,7 +158,7 @@ export default async function FeaturesPage() {
       <div className="relative z-10">
       {/* Tools grid */}
       <section id="explore" className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-24">
-        <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>
+        <h2 className="text-center text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>
           {T.tools.title}
         </h2>
         <p className="mx-auto mt-4 max-w-[640px] text-center text-[15px] text-[#5f5c72]">
@@ -174,7 +180,7 @@ export default async function FeaturesPage() {
 
       {/* Setup */}
       <section className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-24">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.setup.title}</h2>
+        <h2 className="text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.setup.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
           {T.setup.body}
         </p>
@@ -195,7 +201,7 @@ export default async function FeaturesPage() {
       {/* Members band */}
       <section className="bg-[#f6f5fb] px-6 py-24">
         <div className="mx-auto w-full md:px-10 lg:px-16">
-          <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>{T.members.title}</h2>
+          <h2 className="text-center text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.members.title}</h2>
           <p className="mx-auto mt-4 max-w-[600px] text-center text-[15px] text-[#5f5c72]">
             {T.members.body}
           </p>
@@ -212,7 +218,7 @@ export default async function FeaturesPage() {
 
       {/* Payout schedule */}
       <section className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-20 pt-24">
-        <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>{T.payouts.title}</h2>
+        <h2 className="text-center text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.payouts.title}</h2>
         <p className="mx-auto mt-4 max-w-[1065px] text-center text-[20px] leading-[26px] text-[#6e6982]">
           {T.payouts.body}
         </p>
@@ -246,7 +252,7 @@ export default async function FeaturesPage() {
 
       {/* Tracking */}
       <section className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-24">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.tracking.title}</h2>
+        <h2 className="text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.tracking.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
           {T.tracking.body}
         </p>
@@ -264,7 +270,7 @@ export default async function FeaturesPage() {
       {/* Reminders band */}
       <section className="bg-[#f6f5fb] px-6 py-24">
         <div className="mx-auto w-full md:px-10 lg:px-16">
-          <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>{T.reminders.title}</h2>
+          <h2 className="text-center text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.reminders.title}</h2>
           <p className="mx-auto mt-4 max-w-[640px] text-center text-[15px] text-[#5f5c72]">
             {T.reminders.body}
           </p>
@@ -282,7 +288,7 @@ export default async function FeaturesPage() {
 
       {/* Offline */}
       <section className="mx-auto w-full md:px-10 lg:px-16 px-6 py-24">
-        <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>{T.offline.title}</h2>
+        <h2 className="text-center text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.offline.title}</h2>
         <p className="mx-auto mt-4 max-w-[640px] text-center text-[15px] text-[#5f5c72]">
           {T.offline.body}
         </p>
@@ -300,7 +306,7 @@ export default async function FeaturesPage() {
 
       {/* Dashboard */}
       <section className="mx-auto w-full md:px-10 lg:px-16 px-6 pb-24">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.dashboard.title}</h2>
+        <h2 className="text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.dashboard.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
           {T.dashboard.body}
         </p>
@@ -318,7 +324,7 @@ export default async function FeaturesPage() {
       {/* Dark intro band (separate section) */}
       <section className="bg-[#2a2456] px-6 py-20 text-white">
         <div className="mx-auto max-w-[760px] text-center">
-          <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.darkBand.title}</h2>
+          <h2 className="text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.darkBand.title}</h2>
           <p className="mx-auto mt-4 max-w-[640px] text-[14px] leading-relaxed text-[#c9c4e0]">
             {T.darkBand.body}
           </p>
@@ -332,7 +338,7 @@ export default async function FeaturesPage() {
 
       {/* CTA: shared download panel */}
       <section className="w-full bg-white px-6 py-24 md:px-10 lg:px-16">
-        <div className="h-[287px]">
+        <div className="min-[1440px]:h-[287px]">
           <AppDownloadCta />
         </div>
       </section>

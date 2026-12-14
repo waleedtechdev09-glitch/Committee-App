@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Manrope, DM_Sans } from "next/font/google";
 import Reveal from "@/components/landing/Reveal";
+import HeroMotion from "@/components/landing/HeroMotion";
 import SiteNav from "@/components/SiteNav";
 import ScaleToWidth from "@/components/landing/ScaleToWidth";
 import FaqSection from "@/components/landing/FaqSection";
@@ -83,6 +84,7 @@ export default async function DownloadPage() {
     <div className={`${manrope.variable} ${dmSans.variable} bg-[#fbfaff] text-[#1d1a2e]`} style={body}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <Reveal />
+      <HeroMotion />
 
       <SiteNav active="download" overlay labels={navLabels} />
 
@@ -98,38 +100,39 @@ export default async function DownloadPage() {
                 className="pointer-events-none absolute max-w-none"
                 style={{ left: 448, top: 15, width: 1500 }}
               />
-              <h1 className="dl-left absolute m-0 font-extrabold leading-[62px] text-[#201b35]" style={{ left: 55, top: 204, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(56px * var(--lp-fk, 1))", ...heading }}>
+              <h1 className="hm-text hm-d1 absolute m-0 font-extrabold leading-[62px] text-[#201b35]" style={{ left: 55, top: 204, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(56px * var(--lp-fk, 1))", ...heading }}>
                 {T.hero.title}
               </h1>
-              <p className="dl-left absolute m-0 leading-[24px] text-[#6e6982]" style={{ left: 55, top: 434, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(16px * var(--lp-fk, 1))", ...body }}>
+              <p className="hm-text hm-d2 absolute m-0 leading-[24px] text-[#6e6982]" style={{ left: 55, top: 434, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(16px * var(--lp-fk, 1))", ...body }}>
                 {T.hero.body}
               </p>
-              <div className="dl-left absolute flex flex-wrap items-center gap-3" style={{ left: 55, top: 570 }}>
+              <div className="hm-text hm-d3 absolute flex flex-wrap items-center gap-3" style={{ left: 55, top: 570 }}>
                 <Link href="/solutions" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.exploreButton}</Link>
                 <Link href="/features" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.featuresButton}</Link>
               </div>
               <div className="dl-right absolute h-[512px] w-[580px]" style={{ left: 808, top: 175 }}>
                 <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute h-[480px] w-[480px]" style={{ left: 38, top: 16 }} />
-                <img src="/landing/phone-download.svg" alt={`${APP_NAME} app on phones`} className="absolute h-[512px] w-[531px] max-w-none" style={{ left: 12, top: 0 }} />
+                <img src="/landing/phone-download.svg" alt={`${APP_NAME} app on phones`} className="hero-tilt absolute h-[512px] w-[531px] max-w-none" style={{ left: 12, top: 0 }} />
               </div>
             </div>
           </ScaleToWidth>
         </div>
 
-        <div className="relative mx-auto flex w-full flex-col items-center gap-10 px-6 pb-16 pt-[120px] text-center min-[1440px]:hidden">
-          <h1 className="text-[44px] font-extrabold leading-[52px] text-[#201b35]" style={heading}>
+        <div className="relative mx-auto flex w-full flex-col items-start gap-6 overflow-hidden px-6 pb-12 pt-[170px] text-left min-[1440px]:hidden">
+          <div className="relative mx-auto mt-2 flex w-full max-w-[380px] items-center justify-center">
+            <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute w-[88%]" />
+            <img src="/landing/phone-download.svg" alt={`${APP_NAME} app on phones`} className="relative w-[84%] max-w-full" />
+          </div>
+          <img src="/landing/2376-1281.svg" alt="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[-10px] w-[190%] max-w-none -translate-x-1/2 opacity-60" />
+          <h1 className="relative text-[34px] md:text-[40px] font-extrabold leading-[40px] md:leading-[46px] text-[#201b35]" style={heading}>
             {T.hero.title}
           </h1>
-          <p className="max-w-[560px] text-[16px] leading-[24px] text-[#6e6982]" style={body}>
+          <p className="relative max-w-[560px] text-[16px] leading-[24px] text-[#6e6982]" style={body}>
             {T.hero.body}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link href="/solutions" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.exploreButton}</Link>
-            <Link href="/features" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.featuresButton}</Link>
-          </div>
-          <div className="relative flex h-[320px] w-[320px] max-w-full items-center justify-center">
-            <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute h-[300px] w-[300px]" />
-            <img src="/landing/phone-download.svg" alt={`${APP_NAME} app on phones`} className="relative w-[300px] max-w-full" />
+          <div className="relative grid w-full grid-cols-2 gap-3">
+            <Link href="/solutions" className="flex h-[52px] items-center justify-center rounded-full bg-[#5B4FD6] px-4 text-[15px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.exploreButton}</Link>
+            <Link href="/features" className="flex h-[52px] items-center justify-center rounded-full bg-[#ece9fd] px-4 text-[15px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.featuresButton}</Link>
           </div>
         </div>
       </section>
@@ -137,7 +140,7 @@ export default async function DownloadPage() {
       <div className="relative z-10">
         {/* Device download cards */}
         <section className="mx-auto w-full px-6 py-24 md:px-10 lg:px-16">
-          <h2 className="text-center text-[40px] font-extrabold tracking-tight text-[#201b35]" style={heading}>
+          <h2 className="text-center text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight text-[#201b35]" style={heading}>
             {T.devices.title}
           </h2>
           <p className="mx-auto mt-4 max-w-[640px] text-center text-[15px] text-[#5f5c72]">
@@ -172,7 +175,7 @@ export default async function DownloadPage() {
 
         {/* Why choose */}
         <section className="mx-auto w-full px-6 pb-24 md:px-10 lg:px-16">
-          <h2 className="text-center text-[40px] font-extrabold tracking-tight text-[#201b35]" style={heading}>{T.why.title}</h2>
+          <h2 className="text-center text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight text-[#201b35]" style={heading}>{T.why.title}</h2>
           <p className="mx-auto mt-4 max-w-[680px] text-center text-[15px] text-[#5f5c72]">{T.why.body}</p>
           <div className="mx-auto mt-12 grid w-full gap-6 md:grid-cols-2 lg:grid-cols-3">
             {T.why.items.map((item, i) => (
@@ -187,7 +190,7 @@ export default async function DownloadPage() {
 
         {/* Requirements */}
         <section className="mx-auto w-full px-6 pb-24 md:px-10 lg:px-16">
-          <h2 className="text-center text-[40px] font-extrabold tracking-tight text-[#201b35]" style={heading}>{T.requirements.title}</h2>
+          <h2 className="text-center text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight text-[#201b35]" style={heading}>{T.requirements.title}</h2>
           <p className="mx-auto mt-4 max-w-[680px] text-center text-[15px] text-[#5f5c72]">{T.requirements.body}</p>
           <div className="mx-auto mt-12 grid w-full gap-10 md:grid-cols-3">
             {T.requirements.items.map((r) => (

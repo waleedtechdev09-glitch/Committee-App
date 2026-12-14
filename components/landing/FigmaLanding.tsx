@@ -4,6 +4,7 @@ import tree from "./landing-tree.json";
 import { boxOverrides, headerTextOverrides, imageOverrides } from "./overrides";
 import SiteNav, { type NavLabels } from "@/components/SiteNav";
 import Reveal from "./Reveal";
+import HeroMotion from "./HeroMotion";
 import CountUp from "./CountUp";
 import ScaleToWidth from "./ScaleToWidth";
 import FaqSection from "./FaqSection";
@@ -190,8 +191,10 @@ function tagByImage(n: LNode, src: string, cls: string): { node: LNode; found: b
 }
 
 // A phone screenshot is a PNG background on a tall box. Store badges and logos are short, so they are excluded.
+const CIRCLE_SRC = "/landing/2374-929.svg";
+
 function isPhoneBox(n: LNode): boolean {
-  return n.k === "box" && typeof n.s.backgroundImage === "string" && /\.png/.test(n.s.backgroundImage) && parseFloat(String(n.s.height)) >= 400;
+  return n.k === "box" && typeof n.s.backgroundImage === "string" && /\.png|top-phone\.svg/.test(n.s.backgroundImage) && parseFloat(String(n.s.height)) >= 400;
 }
 
 // Gives every untagged phone screenshot in a section alternating left/right fades.
@@ -231,9 +234,14 @@ const escaped = (heroRest.c ?? []).filter((c) => c.k === "img" && c.src === ESCA
 // here; otherwise it would cover the lines band.
 const { background: _heroBg, ...heroStyle } = heroRest.s;
 // Hero text block fades in from the left; the phone block fades in from the right.
+// The phone picture inside the right-hand block gets the pointer-tilt class.
+const tiltPhone = (b: BoxNode): BoxNode => ({
+  ...b,
+  c: b.c?.map((ch): LNode => (ch.k === "box" && String(ch.s.backgroundImage ?? "").includes("top-phone") ? { ...ch, cls: "hero-tilt" } : ch)),
+});
 const heroChildren = (heroRest.c ?? [])
   .filter((c) => !escaped.includes(c))
-  .map((c): LNode => (c.k === "box" ? { ...c, cls: parseFloat(String(c.s.left)) < 500 ? "lp-fade-left" : "lp-fade-right" } : c))
+  .map((c): LNode => (c.k === "box" ? (parseFloat(String(c.s.left)) < 500 ? { ...c, cls: "lp-fade-left" } : tiltPhone({ ...c, cls: "lp-fade-right" })) : c))
   .map((c) => tagCard(tagCard(c, "Contribution recorded", "lp-float-a").node, "Upcoming payout", "lp-float-b").node);
 const heroFinal: BoxNode = { ...heroRest, s: heroStyle, c: heroChildren };
 const heroHeight = parseFloat(String(hero.s.height));
@@ -357,7 +365,8 @@ function mapText(n: LNode, ov: Record<string, string>): LNode {
 // stacked as one column in reading order. Phone mockup text is left out, since it is part of the screenshots.
 type Block =
   | { kind: "text"; x: number; y: number; h: number; w: number; node: Extract<LNode, { k: "text" }> }
-  | { kind: "img"; x: number; y: number; h: number; w: number; src: string }
+  // backdrop: a lavender circle shown behind the image on mobile (the hero phone).
+  | { kind: "img"; x: number; y: number; h: number; w: number; src: string; backdrop?: string }
   | { kind: "store"; x: number; y: number; h: number; w: number; href: string; label: string; src: string }
   | { kind: "custom"; x: number; y: number; h: number; w: number; which: "cta" | "footer" | "faq" }
   | { kind: "band"; x: number; y: number; h: number; w: number; bg: string; radius?: string; items: Block[]; phone?: boolean }
@@ -404,7 +413,7 @@ function toBlocks(n: LNode, ox: number, oy: number, inPhone: boolean): Block[] {
   }
   // Phone screenshots are background images on tall boxes. On mobile they are shown as images, not dropped.
   if (!inPhone && isPhoneBox(n)) {
-    const src = String(n.s.backgroundImage).match(/\/landing\/[^"')]+\.png/)?.[0];
+    const src = String(n.s.backgroundImage).match(/\/landing\/[^"')]+\.(png|svg)/)?.[0];
     if (src) return [{ kind: "img", x, y, h, w, src }];
   }
   const phone = inPhone || isPhoneBox(n);
@@ -429,7 +438,11 @@ function toBlocks(n: LNode, ox: number, oy: number, inPhone: boolean): Block[] {
     phoneKids.length >= 2
       ? [...allKids.filter((k) => !phoneKids.includes(k)), phoneKids.reduce((a, b) => (num(b.s.width) * num(b.s.height) > num(a.s.width) * num(a.s.height) ? b : a))]
       : allKids;
-  const childBlocks = kids.flatMap((c) => toBlocks(c, x, y, phone));
+  // On large screens the hero phone sits on a lavender circle. Mobile keeps that circle as a backdrop behind the phone.
+  const hasCircle = kids.some((k) => k.k === "img" && k.src === CIRCLE_SRC);
+  const childBlocks = kids
+    .flatMap((c) => toBlocks(c, x, y, phone))
+    .map((b): Block => (hasCircle && b.kind === "img" && b.src.includes("top-phone") ? { ...b, backdrop: CIRCLE_SRC } : b));
   // A coloured panel keeps its colour, so its text stays readable once it is stacked.
   // Panels with no text are decoration (such as the lavender circle behind the hero), so they are dropped.
   // A coloured panel that holds a phone screenshot (the mode cards) is kept too, so the screenshot keeps its panel.
@@ -459,7 +472,7 @@ function runStyle(s?: Style): React.CSSProperties {
 // Dark cards are an SVG background with text placed over it. Text and small images that sit inside a card's
 // bounds are grouped with that card, so they stay on its dark background instead of landing on the white page.
 function groupCards(blocks: Block[]): Block[] {
-  const cards = blocks.filter((b): b is Extract<Block, { kind: "img" }> => b.kind === "img" && b.src.endsWith(".svg") && b.w >= 150 && b.h >= 100);
+  const cards = blocks.filter((b): b is Extract<Block, { kind: "img" }> => b.kind === "img" && b.src.endsWith(".svg") && !b.src.includes("top-phone") && b.w >= 150 && b.h >= 100);
   if (!cards.length) return blocks;
   const inside = (b: Block, c: Extract<Block, { kind: "img" }>) =>
     b.x >= c.x - 2 && b.x + b.w <= c.x + c.w + 2 && b.y >= c.y - 2 && b.y + b.h <= c.y + c.h + 2;
@@ -543,11 +556,23 @@ function Flow({ blocks, depth, center = false }: { blocks: Block[]; depth: numbe
                 fontFamily: n.s.fontFamily as string | undefined,
                 color: n.s.color as string | undefined,
                 textAlign: centred ? "center" : "left",
+                // The hero heading gets space above it (below the phone) and below it (before the copy).
+                ...(/^Committee Management App for Group Savings$/.test(n.runs.map((r) => r.x).join("").trim()) ? { marginTop: 40, marginBottom: 40 } : {}),
               }}
             >
               {n.runs.map((r, j) => (
                 <span key={j} style={runStyle(r.s)}>{r.x}</span>
               ))}
+            </div>
+          );
+        }
+        if (b.kind === "img" && b.backdrop) {
+          return (
+            <div key={i} className="relative mx-auto" style={{ marginTop: gap, width: 420, maxWidth: "100%" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={b.backdrop} alt="" aria-hidden="true" className="pointer-events-none absolute" style={{ left: "6.5%", top: "3%", width: "83%" }} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={b.src} alt="" loading="lazy" className="relative mx-auto block h-auto" style={{ width: "86%" }} />
             </div>
           );
         }
@@ -597,7 +622,7 @@ function Flow({ blocks, depth, center = false }: { blocks: Block[]; depth: numbe
                 s.kind === "store" ? (
                   <a key={j} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="block">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={s.src} alt="" className="block h-auto" style={{ width: 150 }} />
+                    <img src={s.src} alt="" className="block" style={{ width: 160, height: 48, objectFit: "contain" }} />
                   </a>
                 ) : null,
               )}
@@ -608,7 +633,7 @@ function Flow({ blocks, depth, center = false }: { blocks: Block[]; depth: numbe
           return (
             <a key={i} href={b.href} target="_blank" rel="noopener noreferrer" aria-label={b.label} className="mx-auto block w-fit" style={{ marginTop: gap }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={b.src} alt="" className="block h-auto" style={{ width: Math.min(b.w || 180, 200) }} />
+              <img src={b.src} alt="" className="block" style={{ width: 160, height: 48, objectFit: "contain" }} />
             </a>
           );
         }
@@ -658,7 +683,7 @@ function Flow({ blocks, depth, center = false }: { blocks: Block[]; depth: numbe
         if (b.kind === "custom") {
           const content = b.which === "cta" ? <AppDownloadCta /> : b.which === "footer" ? <AppFooter /> : <FaqSection />;
           return (
-            <div key={i} className="-mx-6" style={{ marginTop: gap }}>
+            <div key={i} className="relative left-1/2 w-screen -translate-x-1/2" style={{ marginTop: gap }}>
               {content}
             </div>
           );
@@ -694,6 +719,7 @@ export default function FigmaLanding({ overrides = {}, navLabels }: { overrides?
   return (
     <>
       <Reveal />
+      <HeroMotion />
       <style dangerouslySetInnerHTML={{ __html: "@media (prefers-reduced-motion: no-preference) {\n  @keyframes lp-rise { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }\n  .lp-mock { animation: lp-rise 0.9s ease-out both; }\n  @keyframes lp-from-left { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }\n  @keyframes lp-from-right { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }\n  @keyframes lp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }\n  .lp-float-a { animation: lp-float 5s ease-in-out infinite; }\n  .lp-float-b { animation: lp-float 6s ease-in-out 1.2s infinite; }\n  .lp-fade-left { animation: lp-from-left 1s ease-out both; }\n  .lp-fade-right { animation: lp-from-right 1s ease-out 0.15s both; }\n  .lp-card-left { animation: lp-from-left 1s ease-out both; }\n  .lp-card-right { animation: lp-from-right 1s ease-out both; }\n  [data-reveal]:not(.lp-in) { animation-play-state: paused; }\n}\n.lp-hover-card { transition: translate 0.35s ease, box-shadow 0.35s ease; }\n.lp-hover-card:hover { translate: 0 -8px; box-shadow: 0 20px 40px -24px rgba(91, 79, 214, 0.45); }\n.lp-store-badge { transition: translate 0.3s ease, box-shadow 0.3s ease; }\n.lp-store-badge:hover { translate: 0 -4px; box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.55); }\n.lp-cta-arrow { transition: translate 0.3s ease; }\n.lp-cta:hover .lp-cta-arrow { translate: 6px 0; }" }} />
       <SiteNav overlay labels={navLabels} />
       {/* The whole design scales to the browser width on desktop; background layers span the full frame. */}

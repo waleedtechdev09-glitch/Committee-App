@@ -137,10 +137,10 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" aria-label="Get it on Google Play" className="lp-store-badge inline-block">
-                  <img src="/landing/2370-154.png" alt="" className="h-[44px] w-auto" />
+                  <img src="/landing/2370-154.png" alt="" />
                 </a>
                 <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store" className="lp-store-badge inline-block">
-                  <img src="/landing/2370-155.png" alt="" className="h-[44px] w-auto" />
+                  <img src="/landing/2370-155.png" alt="" />
                 </a>
               </div>
             </div>

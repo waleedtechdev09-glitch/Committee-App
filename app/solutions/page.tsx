@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Manrope, DM_Sans } from "next/font/google";
 import Reveal from "@/components/landing/Reveal";
+import HeroMotion from "@/components/landing/HeroMotion";
 import SiteNav from "@/components/SiteNav";
 import ScaleToWidth from "@/components/landing/ScaleToWidth";
 import FaqSection from "@/components/landing/FaqSection";
@@ -118,6 +119,7 @@ export default async function SolutionsPage() {
     <div className={`${manrope.variable} ${dmSans.variable} overflow-x-clip bg-[#fbfaff] text-[#1d1a2e]`} style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <Reveal />
+      <HeroMotion />
 
       {/* Header */}
       <SiteNav active="solutions" overlay labels={navLabels} />
@@ -134,36 +136,40 @@ export default async function SolutionsPage() {
                 className="pointer-events-none absolute max-w-none"
                 style={{ left: 448, top: 15, width: 1500 }}
               />
-              <h1 className="fx-left absolute m-0 font-extrabold leading-[62px] text-[#201b35]" style={{ left: 55, top: 204, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(56px * var(--lp-fk, 1))", ...heading }}>
+              <h1 className="hm-text hm-d1 absolute m-0 font-extrabold leading-[62px] text-[#201b35]" style={{ left: 55, top: 204, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(56px * var(--lp-fk, 1))", ...heading }}>
                 {T.hero.title}
               </h1>
-              <p className="fx-left absolute m-0 leading-[24px] text-[#6e6982]" style={{ left: 55, top: 434, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(16px * var(--lp-fk, 1))", fontFamily: "var(--f-dmsans), sans-serif" }}>
+              <p className="hm-text hm-d2 absolute m-0 leading-[24px] text-[#6e6982]" style={{ left: 55, top: 434, width: "calc(560px * var(--lp-fk, 1))", fontSize: "calc(16px * var(--lp-fk, 1))", fontFamily: "var(--f-dmsans), sans-serif" }}>
                 {T.hero.body}
               </p>
-              <div className="fx-left absolute flex flex-wrap items-center gap-3" style={{ left: 55, top: 570 }}>
+              <div className="hm-text hm-d3 absolute flex flex-wrap items-center gap-3" style={{ left: 55, top: 570 }}>
                 <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.exploreButton}</a>
                 <Link href="/features" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.featuresButton}</Link>
               </div>
               <div className="fx-right absolute h-[512px] w-[580px]" style={{ left: 808, top: 175 }}>
                 <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute h-[480px] w-[480px]" style={{ left: 38, top: 16 }} />
-                <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="absolute h-[512px] w-[501px] max-w-none" style={{ left: 27, top: 0 }} />
+                <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="hero-tilt absolute h-[512px] w-[501px] max-w-none" style={{ left: 27, top: 0 }} />
               </div>
             </div>
           </ScaleToWidth>
         </div>
 
-        <div className="relative mx-auto flex w-full flex-col items-center gap-10 px-6 pb-16 pt-[120px] text-center min-[1440px]:hidden">
-          <h1 className="text-[44px] font-extrabold leading-[52px] text-[#201b35]" style={heading}>
+        <div className="relative mx-auto flex w-full flex-col items-start gap-6 overflow-hidden px-6 pb-12 pt-[170px] text-left min-[1440px]:hidden">
+          <div className="relative mx-auto mt-2 flex w-full max-w-[380px] items-center justify-center">
+            <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute w-[88%]" />
+            <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="relative w-[84%] max-w-full" />
+          </div>
+          <img src="/landing/2376-1281.svg" alt="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[-10px] w-[190%] max-w-none -translate-x-1/2 opacity-60" />
+          <h1 className="relative text-[34px] md:text-[40px] font-extrabold leading-[40px] md:leading-[46px] text-[#201b35]" style={heading}>
             {T.hero.title}
           </h1>
-          <p className="max-w-[560px] text-[16px] leading-[24px] text-[#6e6982]" style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
+          <p className="relative max-w-[560px] text-[16px] leading-[24px] text-[#6e6982]" style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
             {T.hero.body}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.exploreButton}</a>
-            <Link href="/features" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.featuresButton}</Link>
+          <div className="relative grid w-full grid-cols-2 gap-3">
+            <a href="#explore" className="flex h-[52px] items-center justify-center rounded-full bg-[#5B4FD6] px-4 text-[15px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.exploreButton}</a>
+            <Link href="/features" className="flex h-[52px] items-center justify-center rounded-full bg-[#ece9fd] px-4 text-[15px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.featuresButton}</Link>
           </div>
-          <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="w-[300px] max-w-full" />
         </div>
       </section>
 
@@ -171,7 +177,7 @@ export default async function SolutionsPage() {
       <div className="relative z-10">
       {/* Solution finder */}
       <section id="explore" className="mx-auto w-full px-6 pb-24 md:px-10 lg:px-16">
-        <h2 className="text-center text-[40px] font-extrabold tracking-tight" style={heading}>
+        <h2 className="text-center text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>
           {T.finder.title}
         </h2>
         <p className="mx-auto mt-4 max-w-[640px] text-center text-[15px] text-[#5f5c72]">
@@ -193,7 +199,7 @@ export default async function SolutionsPage() {
 
       {/* Personal */}
       <section id="personal" className="mx-auto w-full scroll-mt-[90px] px-6 pb-24 md:px-10 lg:px-16">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.personal.title}</h2>
+        <h2 className="text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.personal.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
           {T.personal.body}
         </p>
@@ -202,7 +208,7 @@ export default async function SolutionsPage() {
 
       {/* Family */}
       <section id="family" className="mx-auto w-full scroll-mt-[90px] px-6 pb-24 md:px-10 lg:px-16">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.family.title}</h2>
+        <h2 className="text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.family.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
           {T.family.body}
         </p>
@@ -212,7 +218,7 @@ export default async function SolutionsPage() {
       {/* Friends */}
       <section id="friends" className="bg-[#f6f5fb] px-6 py-24 scroll-mt-[90px]">
         <div className="mx-auto w-full md:px-10 lg:px-16">
-          <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.friends.title}</h2>
+          <h2 className="text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.friends.title}</h2>
           <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
             {T.friends.body}
           </p>
@@ -222,7 +228,7 @@ export default async function SolutionsPage() {
 
       {/* Workplace */}
       <section id="workplace" className="mx-auto w-full scroll-mt-[90px] px-6 pb-24 md:px-10 lg:px-16">
-        <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.workplace.title}</h2>
+        <h2 className="text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.workplace.title}</h2>
         <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
           {T.workplace.body}
         </p>
@@ -232,7 +238,7 @@ export default async function SolutionsPage() {
       {/* Organizers */}
       <section id="organizers" className="bg-[#f6f5fb] px-6 py-24 scroll-mt-[90px]">
         <div className="mx-auto w-full md:px-10 lg:px-16">
-          <h2 className="text-[40px] font-extrabold tracking-tight" style={heading}>{T.organizers.title}</h2>
+          <h2 className="text-[32px] md:text-[40px] font-extrabold leading-[1.15] tracking-tight" style={heading}>{T.organizers.title}</h2>
           <p className="mt-3 max-w-[720px] text-[15px] text-[#5f5c72]">
             {T.organizers.body}
           </p>
@@ -247,7 +253,7 @@ export default async function SolutionsPage() {
             <img src="/landing/paper-register.svg" alt="A handwritten paper register beside the Committee Khata screen in Committee Record" className="fx-left w-full max-w-[520px]" />
           </div>
           <div>
-            <h2 className="text-[40px] font-extrabold leading-[46px] tracking-tight" style={heading}>{T.paper.title}</h2>
+            <h2 className="text-[34px] md:text-[40px] font-extrabold leading-[40px] md:leading-[46px] tracking-tight" style={heading}>{T.paper.title}</h2>
             <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-[#5f5c72]">
               {T.paper.body}
             </p>
@@ -282,7 +288,7 @@ export default async function SolutionsPage() {
       {/* Dark band: what the app does and does not do with money */}
       <section className="bg-[#2a2456] px-6 py-20 text-white">
         <div className="mx-auto max-w-[1100px] text-center">
-          <h2 className="text-[40px] font-extrabold leading-[48px] tracking-tight md:whitespace-nowrap" style={heading}>{T.darkBand.title}</h2>
+          <h2 className="text-[32px] md:text-[40px] font-extrabold leading-[38px] md:leading-[48px] tracking-tight md:whitespace-nowrap" style={heading}>{T.darkBand.title}</h2>
           <p className="mx-auto mt-4 max-w-[800px] text-[15px] leading-relaxed text-[#c9c4e0]">
             {T.darkBand.body}
           </p>
@@ -296,7 +302,7 @@ export default async function SolutionsPage() {
             <img src="/landing/mobile.svg" alt="Committee Record app showing a list of committees" className="fx-right w-full max-w-[300px]" />
           </div>
           <div>
-            <h2 className="text-[40px] font-extrabold leading-[46px] tracking-tight" style={heading}>{T.related.title}</h2>
+            <h2 className="text-[34px] md:text-[40px] font-extrabold leading-[40px] md:leading-[46px] tracking-tight" style={heading}>{T.related.title}</h2>
             <p className="mt-4 max-w-[560px] text-[15px] leading-relaxed text-[#5f5c72]">
               {T.related.body}
             </p>
@@ -320,7 +326,7 @@ export default async function SolutionsPage() {
 
       {/* CTA: shared download panel */}
       <section className="w-full bg-white px-6 py-24 md:px-10 lg:px-16">
-        <div className="h-[287px]">
+        <div className="min-[1440px]:h-[287px]">
           <AppDownloadCta />
         </div>
       </section>

@@ -44,6 +44,10 @@ body { @apply bg-bg font-sans text-base leading-[1.7] text-text antialiased; }
 body:has(#privacy-page), body:has(#contact-page) { background-color: #ffffff; color: #1b1a26; }
 :focus-visible { @apply rounded-md outline outline-2 outline-offset-4 outline-accent; }
 
+/* Store badges (Google Play, App Store): one fixed size everywhere. The artwork keeps its proportions and sits centred. */
+.lp-store-badge { width: 160px !important; height: 48px !important; background-size: contain !important; background-repeat: no-repeat !important; background-position: center !important; display: inline-block; flex: none; }
+.lp-store-badge > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
 /* Typography for legal text */
 @layer components {
   .legal h2 { @apply mb-3 text-[22px] font-bold leading-snug tracking-tight; }
