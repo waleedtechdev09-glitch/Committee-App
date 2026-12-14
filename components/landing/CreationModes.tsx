@@ -17,7 +17,7 @@ export default function CreationModes() {
       <p className="mx-auto mt-4 max-w-[1065px] text-center text-[20px] leading-[26px] text-[#6e6982]">
         Some organizers prefer to maintain committee records themselves while others need registered participants to access relevant group information. Committee Record offers two options.
       </p>
-      <div className="mt-12 hidden lg:block">
+      <div className="mt-12 hidden min-[1440px]:block">
         <ScaleToWidth designWidth={1440} designHeight={620}>
           <div className="relative h-[620px] w-[1440px]">
             {MODES.map((m, i) => (
@@ -32,7 +32,7 @@ export default function CreationModes() {
           </div>
         </ScaleToWidth>
       </div>
-      <div className="mt-12 grid gap-10 lg:hidden">
+      <div className="mt-12 grid gap-10 min-[1440px]:hidden">
         {MODES.map((m, i) => (
           <div key={m.title} className="text-center">
             <div className="relative mx-auto h-[495px] w-full max-w-[570px] overflow-hidden rounded-[36px] bg-[#ece9fd]" data-reveal="">

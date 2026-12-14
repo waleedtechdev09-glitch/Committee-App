@@ -88,7 +88,7 @@ export default async function DownloadPage() {
 
       {/* Hero: same positions, type and layout as the Features hero; the illustration is download.svg */}
       <section className="relative z-0 -mt-[70px] overflow-x-clip">
-        <div className="hidden lg:block">
+        <div className="hidden min-[1440px]:block">
           <ScaleToWidth designWidth={1440} designHeight={803}>
             <div className="relative h-[803px] w-[1440px]">
               <img
@@ -110,13 +110,13 @@ export default async function DownloadPage() {
               </div>
               <div className="dl-right absolute h-[512px] w-[580px]" style={{ left: 808, top: 175 }}>
                 <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute h-[480px] w-[480px]" style={{ left: 38, top: 16 }} />
-                <img src="/landing/download.svg" alt={`${APP_NAME} app on phones`} className="absolute h-[501px] w-[520px] max-w-none" style={{ left: 30, top: 6 }} />
+                <img src="/landing/phone-download.svg" alt={`${APP_NAME} app on phones`} className="absolute h-[512px] w-[531px] max-w-none" style={{ left: 12, top: 0 }} />
               </div>
             </div>
           </ScaleToWidth>
         </div>
 
-        <div className="relative mx-auto flex w-full flex-col items-center gap-10 px-6 pb-16 pt-[120px] text-center lg:hidden">
+        <div className="relative mx-auto flex w-full flex-col items-center gap-10 px-6 pb-16 pt-[120px] text-center min-[1440px]:hidden">
           <h1 className="text-[44px] font-extrabold leading-[52px] text-[#201b35]" style={heading}>
             {T.hero.title}
           </h1>
@@ -129,7 +129,7 @@ export default async function DownloadPage() {
           </div>
           <div className="relative flex h-[320px] w-[320px] max-w-full items-center justify-center">
             <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute h-[300px] w-[300px]" />
-            <img src="/landing/download.svg" alt={`${APP_NAME} app on phones`} className="relative w-[300px] max-w-full" />
+            <img src="/landing/phone-download.svg" alt={`${APP_NAME} app on phones`} className="relative w-[300px] max-w-full" />
           </div>
         </div>
       </section>

@@ -105,7 +105,7 @@ export default async function FeaturesPage() {
 
       {/* Hero: same positions, type and imagery as the landing page hero (desktop); stacked on mobile */}
       <section className="relative z-0 -mt-[70px] overflow-x-clip">
-        <div className="hidden lg:block">
+        <div className="hidden min-[1440px]:block">
           <ScaleToWidth designWidth={1440} designHeight={803}>
             <div className="relative h-[803px] w-[1440px]">
               <img
@@ -127,13 +127,13 @@ export default async function FeaturesPage() {
               </div>
               <div className="fx-right absolute h-[512px] w-[580px]" style={{ left: 808, top: 175 }}>
                 <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute h-[480px] w-[480px]" style={{ left: 38, top: 16 }} />
-                <img src="/landing/2385-4.png" alt={`${APP_NAME} app on phones`} className="absolute h-[512px] w-[501px] max-w-none" style={{ left: 27, top: 0 }} />
+                <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="absolute h-[512px] w-[501px] max-w-none" style={{ left: 27, top: 0 }} />
               </div>
             </div>
           </ScaleToWidth>
         </div>
 
-        <div className="relative mx-auto flex w-full flex-col items-center gap-10 px-6 pb-16 pt-[120px] text-center lg:hidden">
+        <div className="relative mx-auto flex w-full flex-col items-center gap-10 px-6 pb-16 pt-[120px] text-center min-[1440px]:hidden">
           <h1 className="text-[44px] font-extrabold leading-[52px] text-[#201b35]" style={heading}>
             {T.hero.title}
           </h1>
@@ -144,7 +144,7 @@ export default async function FeaturesPage() {
             <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.downloadButton}</a>
             <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.exploreButton}</a>
           </div>
-          <img src="/landing/2385-4.png" alt={`${APP_NAME} app on phones`} className="w-[300px] max-w-full" />
+          <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="w-[300px] max-w-full" />
         </div>
       </section>
 
@@ -216,7 +216,7 @@ export default async function FeaturesPage() {
         <p className="mx-auto mt-4 max-w-[1065px] text-center text-[20px] leading-[26px] text-[#6e6982]">
           {T.payouts.body}
         </p>
-        <div className="mt-12 hidden lg:block">
+        <div className="mt-12 hidden min-[1440px]:block">
           <ScaleToWidth designWidth={1440} designHeight={620}>
             <div className="relative h-[620px] w-[1440px]">
               {payouts.map((p, i) => (
@@ -231,7 +231,7 @@ export default async function FeaturesPage() {
             </div>
           </ScaleToWidth>
         </div>
-        <div className="mt-12 grid gap-10 lg:hidden">
+        <div className="mt-12 grid gap-10 min-[1440px]:hidden">
           {payouts.map((p, i) => (
             <div key={p.title} className="text-center">
               <div className="relative mx-auto h-[495px] w-full max-w-[570px] overflow-hidden rounded-[36px] bg-[#ece9fd]" data-reveal="">

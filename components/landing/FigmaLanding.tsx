@@ -328,7 +328,20 @@ function replaceSharedBlocks(n: LNode): LNode {
   return n;
 }
 
-const sections = [heroFinal, ...modeSections].map(replaceFaq).map(replaceSharedBlocks).map(tagFloatImages);
+const sectionsUntrimmed = [heroFinal, ...modeSections].map(replaceFaq).map(replaceSharedBlocks).map(tagFloatImages);
+// Space under the three-step section (desktop frame): its panel is shorter and everything below it moves up.
+const STEPS_TRIM = 60;
+const stepsTop = (() => {
+  const steps = sectionsUntrimmed.find((s) => textOf(s).includes("Simple Steps"));
+  return steps ? parseFloat(String(steps.s.top)) : Infinity;
+})();
+const trimmedTop = (top: number) => (top > stepsTop ? top - STEPS_TRIM : top);
+const sections: LNode[] = sectionsUntrimmed.map((s) => {
+  const top = parseFloat(String(s.s.top));
+  if (top === stepsTop) return { ...s, s: { ...s.s, height: `${parseFloat(String(s.s.height)) - STEPS_TRIM}px` } } as LNode;
+  if (top > stepsTop) return { ...s, s: { ...s.s, top: `${trimmedTop(top)}px` } } as LNode;
+  return s;
+});
 
 // Replaces the text of any block that has a saved override (set in /admin/content/home-text).
 function mapText(n: LNode, ov: Record<string, string>): LNode {
@@ -340,22 +353,364 @@ function mapText(n: LNode, ov: Record<string, string>): LNode {
   return { ...n, c: n.c?.map((c) => mapText(c, ov)) } as LNode;
 }
 
+// Tablet and mobile (below 1440px, where the desktop frame does not fit): the same sections, text and images,
+// stacked as one column in reading order. Phone mockup text is left out, since it is part of the screenshots.
+type Block =
+  | { kind: "text"; x: number; y: number; h: number; w: number; node: Extract<LNode, { k: "text" }> }
+  | { kind: "img"; x: number; y: number; h: number; w: number; src: string }
+  | { kind: "store"; x: number; y: number; h: number; w: number; href: string; label: string; src: string }
+  | { kind: "custom"; x: number; y: number; h: number; w: number; which: "cta" | "footer" | "faq" }
+  | { kind: "band"; x: number; y: number; h: number; w: number; bg: string; radius?: string; items: Block[]; phone?: boolean }
+  | { kind: "card"; x: number; y: number; h: number; w: number; src: string; items: Block[] }
+  | { kind: "stores"; x: number; y: number; h: number; w: number; items: Block[] }
+  // A row of narrow columns (such as the hero stats) kept side by side on mobile.
+  | { kind: "grid"; x: number; y: number; h: number; w: number; cols: Block[][] }
+  // Wider columns (such as the three steps) kept together: each column stacks as one unit.
+  | { kind: "group"; x: number; y: number; h: number; w: number; cols: Block[][] };
+
+const num = (v: unknown) => (typeof v === "number" ? v : parseFloat(String(v ?? ""))) || 0;
+const isSolidColor = (bg: unknown): bg is string => typeof bg === "string" && !/url\(|gradient|transparent|,\s*0\)/.test(bg);
+
+function hasText(blocks: Block[]): boolean {
+  return blocks.some(
+    (b) =>
+      b.kind === "text" ||
+      (b.kind === "band" && hasText(b.items)) ||
+      ((b.kind === "grid" || b.kind === "group") && b.cols.some(hasText)),
+  );
+}
+
+function toBlocks(n: LNode, ox: number, oy: number, inPhone: boolean): Block[] {
+  const x = ox + num(n.s.left);
+  const y = oy + num(n.s.top);
+  const w = num(n.s.width);
+  const h = num(n.s.height);
+  if (n.k === "custom") return [{ kind: "custom", x, y, h, w, which: n.kind ?? "faq" }];
+  // The floating hero info cards ("Upcoming payout", "Contribution recorded") are desktop-only decoration.
+  if (n.k === "box" && /\blp-float-[ab]\b/.test(n.cls ?? "")) return [];
+  if (n.k === "img") {
+    // Background lines, full-width decoration and large decorative SVG blobs are left out of the stack.
+    if (n.src === ESCAPE_SRC || w > 1000 || (n.src.endsWith(".svg") && w >= 400)) return [];
+    return [{ kind: "img", x, y, h, w, src: n.src }];
+  }
+  if (n.k === "text") {
+    const txt = n.runs.map((r) => r.x).join("").trim();
+    return !n.inHeader && !inPhone && txt ? [{ kind: "text", x, y, h, w, node: n }] : [];
+  }
+  const store = storeLink(n);
+  if (store) {
+    const src = String(n.s.backgroundImage).match(/\/landing\/[^"')]+\.png/)?.[0] ?? "";
+    return [{ kind: "store", x, y, h, w, href: store.href, label: store.label, src }];
+  }
+  // Phone screenshots are background images on tall boxes. On mobile they are shown as images, not dropped.
+  if (!inPhone && isPhoneBox(n)) {
+    const src = String(n.s.backgroundImage).match(/\/landing\/[^"')]+\.png/)?.[0];
+    if (src) return [{ kind: "img", x, y, h, w, src }];
+  }
+  const phone = inPhone || isPhoneBox(n);
+  // A row of three or more narrow columns that all start at the same height (the hero stats) stays a row on mobile.
+  const rowKids = n.c ?? [];
+  if (!phone && rowKids.length >= 2 && rowKids.every((k) => k.k === "box")) {
+    const tops = rowKids.map((k) => num(k.s.top));
+    const widths = rowKids.map((k) => num(k.s.width));
+    if (Math.max(...tops) - Math.min(...tops) <= 2) {
+      const cols = rowKids.map((k) => toBlocks(k, x, y, false));
+      if (cols.every(hasText)) {
+        // Narrow columns stay side by side; wider ones (such as the three steps) stack as whole groups, one per column.
+        if (widths.every((cw) => cw > 0 && cw <= 300)) return [{ kind: "grid", x, y, h, w, cols }];
+        return [{ kind: "group", x, y, h, w, cols }];
+      }
+    }
+  }
+  const allKids = n.c ?? [];
+  // A wrapper holding a phone frame and its screen: keep only the larger screenshot so they do not stack.
+  const phoneKids = !inPhone && !n.s.background ? allKids.filter(isPhoneBox) : [];
+  const kids =
+    phoneKids.length >= 2
+      ? [...allKids.filter((k) => !phoneKids.includes(k)), phoneKids.reduce((a, b) => (num(b.s.width) * num(b.s.height) > num(a.s.width) * num(a.s.height) ? b : a))]
+      : allKids;
+  const childBlocks = kids.flatMap((c) => toBlocks(c, x, y, phone));
+  // A coloured panel keeps its colour, so its text stays readable once it is stacked.
+  // Panels with no text are decoration (such as the lavender circle behind the hero), so they are dropped.
+  // A coloured panel that holds a phone screenshot (the mode cards) is kept too, so the screenshot keeps its panel.
+  const holdsPhone = childBlocks.some((b) => b.kind === "img" && b.w >= 200);
+  if (!phone && isSolidColor(n.s.background) && kids.length && (hasText(childBlocks) || holdsPhone)) {
+    return [{ kind: "band", x, y, h, w, bg: n.s.background, radius: n.s.borderRadius as string | undefined, items: childBlocks, phone: holdsPhone }];
+  }
+  return childBlocks;
+}
+
+function mobileFont(px: number) {
+  if (px >= 60) return 40;
+  if (px >= 36) return 34;
+  if (px >= 28) return 26;
+  if (px >= 20) return 18;
+  if (px >= 15) return 15;
+  return px;
+}
+
+const RUN_STYLE_KEYS = ["color", "fontWeight", "fontStyle", "fontFamily", "textDecoration"];
+function runStyle(s?: Style): React.CSSProperties {
+  const out: Record<string, string | number> = {};
+  for (const k of RUN_STYLE_KEYS) if (s && s[k] !== undefined) out[k] = s[k];
+  return out as React.CSSProperties;
+}
+
+// Dark cards are an SVG background with text placed over it. Text and small images that sit inside a card's
+// bounds are grouped with that card, so they stay on its dark background instead of landing on the white page.
+function groupCards(blocks: Block[]): Block[] {
+  const cards = blocks.filter((b): b is Extract<Block, { kind: "img" }> => b.kind === "img" && b.src.endsWith(".svg") && b.w >= 150 && b.h >= 100);
+  if (!cards.length) return blocks;
+  const inside = (b: Block, c: Extract<Block, { kind: "img" }>) =>
+    b.x >= c.x - 2 && b.x + b.w <= c.x + c.w + 2 && b.y >= c.y - 2 && b.y + b.h <= c.y + c.h + 2;
+  const taken = new Set<Block>();
+  const out: Block[] = [];
+  for (const b of blocks) {
+    if (taken.has(b)) continue;
+    const card = cards.find((c) => c === b);
+    if (!card) {
+      out.push(b);
+      continue;
+    }
+    const items = blocks.filter((o) => o !== card && (o.kind === "text" || o.kind === "img") && inside(o, card));
+    items.forEach((o) => taken.add(o));
+    out.push({ kind: "card", x: card.x, y: card.y, h: card.h, w: card.w, src: card.src, items });
+  }
+  return out.filter((b) => !taken.has(b));
+}
+
+// Store badges that follow each other are shown side by side in one row, not stacked.
+function groupStores(sorted: Block[]): Block[] {
+  const out: Block[] = [];
+  for (const b of sorted) {
+    const last = out[out.length - 1];
+    if (b.kind === "store" && last && last.kind === "stores") {
+      last.items.push(b);
+    } else if (b.kind === "store") {
+      out.push({ kind: "stores", x: b.x, y: b.y, h: b.h, w: b.w, items: [b] });
+    } else {
+      out.push(b);
+    }
+  }
+  return out;
+}
+
+function Flow({ blocks, depth, center = false }: { blocks: Block[]; depth: number; center?: boolean }) {
+  const items = groupStores([...groupCards(blocks)].sort((a, b) => a.y - b.y || a.x - b.x));
+  let bottom: number | null = null;
+  return (
+    <>
+      {items.map((b, i) => {
+        const gap = bottom === null ? 0 : Math.min(64, Math.max(0, (b.y - bottom) * 0.6));
+        const fontPx = b.kind === "text" ? num(b.node.s.fontSize) : 0;
+        bottom = Math.max(bottom ?? 0, b.y + (b.kind === "text" ? b.h || fontPx * 1.5 : b.h));
+        if (b.kind === "text") {
+          const n = b.node;
+          const size = mobileFont(fontPx);
+          // Headings and wide centred lines stay centred; small text in narrow columns (such as the three steps) reads left.
+          // These headings and text blocks are left-aligned on mobile.
+          // Headings and descriptions shown centred on mobile.
+          const txt = n.runs.map((r) => r.x).join("");
+          const forcedCentre = ["Create a Savings", "Manage All Your Committees", "Keep your committee records organized", "Manage Committees Your Way", "Committee Record offers two", "Add & Manage Committee Members", "Keep your committee members organized", "Flexible Committee", "Organize your committee receiving schedule", "Track Committee Contributions", "Keep track of member contributions", "Stay Updated with", "Keeping track of different committee dates", "One Committee Management App", "Savings committees are known by", "Why Choose Committee Record", "Committee Record combines essential"].some((p) => txt.includes(p));
+          // Headings and descriptions kept left-aligned on mobile.
+          const leftHeading = ["Kameti and Bachat", "Traditional savings arrangements commonly", "ROSCA and Savings", "A Rotating Savings and Credit", "Susu, Tanda", "Traditional savings arrangements known across"].some((p) => txt.includes(p));
+          // The "Committee Dashboard" caption under its phone is centred.
+          const centreCaption = ["Committee Dashboard", "Create Committee", "Add Members", "Payout Order", "Notifications", "Committee Progress"].includes(n.runs.map((r) => r.x).join("").trim());
+          const centred = centreCaption || forcedCentre || (!leftHeading && (center || (b.w > 0 && Math.abs(b.x + b.w / 2 - 720) < 240 && (size >= 26 || b.w >= 600))));
+          return (
+            <div
+              key={i}
+              style={{
+                // The "Create a Savings Committee" heading gets space below it, before its subtitle.
+                marginBottom: n.runs.map((r) => r.x).join("").includes("Create a Savings") ? 20 : n.runs.map((r) => r.x).join("").includes("Who Is Committee Record") ? 40 : undefined,
+                // The "Committee Record is designed for people who" description gets space above it, below the phone.
+                ...(n.runs.map((r) => r.x).join("").includes("Committee Record is designed for") ? { paddingTop: 40 } : {}),
+                ...(n.runs.map((r) => r.x).join("").includes("Committee Record combines essential") ? { paddingTop: 16 } : {}),
+                // Section headings (large text after other content) get extra space above them.
+                // "Manage Committees Your Way" follows the steps panel, which already has its own space, so it gets none.
+                marginTop: /Susu, Tanda/.test(n.runs.map((r) => r.x).join(""))
+                  ? gap + 64
+                  : /ROSCA and Savings/.test(n.runs.map((r) => r.x).join(""))
+                    ? gap + 64
+                    : /Kameti and Bachat/.test(n.runs.map((r) => r.x).join(""))
+                    ? gap + 88
+                    : gap > 0 && size >= 26
+                    ? gap + (n.runs.map((r) => r.x).join("").trim() === "Manage Committees Your Way" ? 0 : 48)
+                    : gap,
+                fontSize: size || undefined,
+                lineHeight: `${Math.round(size * (size >= 26 ? 1.15 : 1.5))}px`,
+                fontWeight: n.s.fontWeight as React.CSSProperties["fontWeight"],
+                fontFamily: n.s.fontFamily as string | undefined,
+                color: n.s.color as string | undefined,
+                textAlign: centred ? "center" : "left",
+              }}
+            >
+              {n.runs.map((r, j) => (
+                <span key={j} style={runStyle(r.s)}>{r.x}</span>
+              ))}
+            </div>
+          );
+        }
+        if (b.kind === "img") {
+          const small = b.w > 0 && b.w < 120;
+          return (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={i}
+              src={b.src}
+              alt=""
+              loading="lazy"
+              // Small icons sit on the left, like the card text; large images are centred.
+              className={small ? "block h-auto" : "mx-auto block h-auto max-w-full"}
+              style={{ marginTop: gap, width: small ? b.w : "100%", maxWidth: small ? b.w : Math.min(b.w || 420, 420) }}
+            />
+          );
+        }
+        if (b.kind === "group") {
+          // The three-step group gets space below it on mobile, before the next section.
+          const isSteps = b.cols.some((col) => col.some((c) => c.kind === "text" && c.node.runs.map((r) => r.x).join("").includes("Enter Committee Details")));
+          return (
+            <div key={i} style={{ marginTop: gap, marginBottom: isSteps ? 64 : undefined }}>
+              {b.cols.map((col, j) => (
+                <div key={j} style={{ marginTop: j === 0 ? 0 : 36 }}>
+                  <Flow blocks={col} depth={depth + 1} />
+                </div>
+              ))}
+            </div>
+          );
+        }
+        if (b.kind === "grid") {
+          return (
+            <div key={i} className="grid gap-3" style={{ marginTop: gap + 10, gridTemplateColumns: `repeat(${b.cols.length}, minmax(0, 1fr))` }}>
+              {b.cols.map((col, j) => (
+                <div key={j}>
+                  <Flow blocks={col} depth={depth + 1} center />
+                </div>
+              ))}
+            </div>
+          );
+        }
+        if (b.kind === "stores") {
+          return (
+            <div key={i} className="flex flex-wrap items-center justify-center gap-3" style={{ marginTop: gap + 24 }}>
+              {b.items.map((s, j) =>
+                s.kind === "store" ? (
+                  <a key={j} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={s.src} alt="" className="block h-auto" style={{ width: 150 }} />
+                  </a>
+                ) : null,
+              )}
+            </div>
+          );
+        }
+        if (b.kind === "store") {
+          return (
+            <a key={i} href={b.href} target="_blank" rel="noopener noreferrer" aria-label={b.label} className="mx-auto block w-fit" style={{ marginTop: gap }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={b.src} alt="" className="block h-auto" style={{ width: Math.min(b.w || 180, 200) }} />
+            </a>
+          );
+        }
+        if (b.kind === "card") {
+          // Items are placed by their position inside the card, as percentages, so they scale with the image.
+          const pct = (v: number, total: number) => `${(v / total) * 100}%`;
+          return (
+            <div key={i} className="relative mx-auto" style={{ marginTop: gap, width: Math.min(b.w, 420), maxWidth: "100%" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={b.src} alt="" loading="lazy" className="block h-auto w-full" />
+              {b.items.map((it, j) =>
+                it.kind === "text" ? (
+                  <div
+                    key={j}
+                    className="absolute"
+                    style={{
+                      left: pct(it.x - b.x, b.w),
+                      top: pct(it.y - b.y, b.h),
+                      width: pct(it.w, b.w),
+                      // Single-line labels keep one line, so they are not squeezed by the desktop width.
+                      whiteSpace: it.h <= num(it.node.s.fontSize) * 1.8 ? "nowrap" : undefined,
+                      fontSize: mobileFont(num(it.node.s.fontSize)) || undefined,
+                      lineHeight: 1.3,
+                      fontWeight: it.node.s.fontWeight as React.CSSProperties["fontWeight"],
+                      fontFamily: it.node.s.fontFamily as string | undefined,
+                      color: it.node.s.color as string | undefined,
+                    }}
+                  >
+                    {it.node.runs.map((r, k) => (
+                      <span key={k} style={runStyle(r.s)}>{r.x}</span>
+                    ))}
+                  </div>
+                ) : it.kind === "img" ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={j}
+                    src={it.src}
+                    alt=""
+                    className="absolute"
+                    style={{ left: pct(it.x - b.x, b.w), top: pct(it.y - b.y, b.h), width: pct(it.w, b.w) }}
+                  />
+                ) : null,
+              )}
+            </div>
+          );
+        }
+        if (b.kind === "custom") {
+          const content = b.which === "cta" ? <AppDownloadCta /> : b.which === "footer" ? <AppFooter /> : <FaqSection />;
+          return (
+            <div key={i} className="-mx-6" style={{ marginTop: gap }}>
+              {content}
+            </div>
+          );
+        }
+        return (
+          // Phone cards use a light tint so the panel shows against the white page.
+          <div key={i} className={depth === 0 ? "-mx-6 px-6 py-10" : "p-5"} style={{ marginTop: gap, background: b.phone && /251, 250, 255/.test(b.bg) ? "#f1eefc" : b.bg, borderRadius: b.radius }}>
+            <Flow blocks={b.items} depth={depth + 1} />
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+// Desktop only: extra space above the "Manage All Your Committees in One Place" section. Everything from that
+// section down moves by the same amount. The mobile flow is not affected.
+const DESKTOP_HEADING_GAP = 60;
+const headingTop = parseFloat(
+  String(sectionsUntrimmed.find((s) => textOf(s).includes("Manage All Your Committees in One Place"))?.s.top ?? Infinity),
+);
+const desktopShiftFor = (top: number) => (top >= headingTop ? DESKTOP_HEADING_GAP : 0);
+const desktopTop = (top: number) => trimmedTop(top) + desktopShiftFor(trimmedTop(top));
+function shiftDesktop(n: LNode): LNode {
+  const top = parseFloat(String(n.s.top));
+  const d = desktopShiftFor(top);
+  return d ? ({ ...n, s: { ...n.s, top: `${top + d}px` } } as LNode) : n;
+}
+
 export default function FigmaLanding({ overrides = {}, navLabels }: { overrides?: Record<string, string>; navLabels?: NavLabels }) {
   const view = Object.keys(overrides).length ? sections.map((s) => mapText(s, overrides)) : sections;
+  const stacked = view.flatMap((s) => toBlocks(s, 0, 0, false));
   return (
     <>
       <Reveal />
       <style dangerouslySetInnerHTML={{ __html: "@media (prefers-reduced-motion: no-preference) {\n  @keyframes lp-rise { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }\n  .lp-mock { animation: lp-rise 0.9s ease-out both; }\n  @keyframes lp-from-left { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }\n  @keyframes lp-from-right { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }\n  @keyframes lp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }\n  .lp-float-a { animation: lp-float 5s ease-in-out infinite; }\n  .lp-float-b { animation: lp-float 6s ease-in-out 1.2s infinite; }\n  .lp-fade-left { animation: lp-from-left 1s ease-out both; }\n  .lp-fade-right { animation: lp-from-right 1s ease-out 0.15s both; }\n  .lp-card-left { animation: lp-from-left 1s ease-out both; }\n  .lp-card-right { animation: lp-from-right 1s ease-out both; }\n  [data-reveal]:not(.lp-in) { animation-play-state: paused; }\n}\n.lp-hover-card { transition: translate 0.35s ease, box-shadow 0.35s ease; }\n.lp-hover-card:hover { translate: 0 -8px; box-shadow: 0 20px 40px -24px rgba(91, 79, 214, 0.45); }\n.lp-store-badge { transition: translate 0.3s ease, box-shadow 0.3s ease; }\n.lp-store-badge:hover { translate: 0 -4px; box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.55); }\n.lp-cta-arrow { transition: translate 0.3s ease; }\n.lp-cta:hover .lp-cta-arrow { translate: 6px 0; }" }} />
       <SiteNav overlay labels={navLabels} />
       {/* The whole design scales to the browser width on desktop; background layers span the full frame. */}
-      <ScaleToWidth designWidth={t.width} designHeight={t.height}>
+      <div className="hidden min-[1440px]:block">
+      <ScaleToWidth designWidth={t.width} designHeight={t.height - STEPS_TRIM + DESKTOP_HEADING_GAP}>
         {t.children.map((child, i) =>
           child.k === "box" && child.s.width === "1440px" && child.s.background ? (
             <div
               key={"bg" + i}
               aria-hidden
               className="absolute left-0 right-0"
-              style={{ top: child.s.top, height: child.s.height, background: child.s.background, pointerEvents: "none" }}
+              style={{
+                top: `${desktopTop(parseFloat(String(child.s.top)))}px`,
+                height: `${parseFloat(String(child.s.height)) - (parseFloat(String(child.s.top)) === stepsTop ? STEPS_TRIM : 0)}px`,
+                background: child.s.background,
+                pointerEvents: "none",
+              }}
             />
           ) : null,
         )}
@@ -370,14 +725,25 @@ export default function FigmaLanding({ overrides = {}, navLabels }: { overrides?
             ) : null,
           )}
         </div>
-        <div className="relative" style={{ width: t.width, height: t.height }}>
+        <div className="relative" style={{ width: t.width, height: t.height - STEPS_TRIM + DESKTOP_HEADING_GAP }}>
           {view.map((child, i) => (
-            <Node key={i} n={child} />
+            <Node key={i} n={shiftDesktop(child)} />
           ))}
         </div>
       </ScaleToWidth>
+      </div>
+      <div className="px-6 pb-4 pt-[110px] min-[1440px]:hidden">
+        <Flow blocks={stacked} depth={0} />
+      </div>
     </>
   );
+}
+
+// Mobile and tablet version of the same section: its text, cards and images stacked in one column.
+export function TraditionsSectionMobile() {
+  const section = t.children[6] as BoxNode;
+  const node = tagFloatImages({ ...section, s: { ...section.s, left: "0px", top: "0px" } });
+  return <Flow blocks={toBlocks(node, 0, 0, false)} depth={0} />;
 }
 
 // The "One Committee Management App for Different Savings Traditions" section, rendered exactly as on the landing page.

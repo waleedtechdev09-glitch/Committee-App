@@ -6,7 +6,7 @@ import SiteNav from "@/components/SiteNav";
 import ScaleToWidth from "@/components/landing/ScaleToWidth";
 import FaqSection from "@/components/landing/FaqSection";
 import CreationModes from "@/components/landing/CreationModes";
-import { TraditionsSection } from "@/components/landing/FigmaLanding";
+import { TraditionsSection, TraditionsSectionMobile } from "@/components/landing/FigmaLanding";
 import AppDownloadCta from "@/components/AppDownloadCta";
 import AppFooter from "@/components/AppFooter";
 import { getContent, navLabelsFrom } from "@/lib/content";
@@ -115,7 +115,7 @@ export default async function SolutionsPage() {
   const related = withIcons(T.related.items, RELATED_ICONS);
 
   return (
-    <div className={`${manrope.variable} ${dmSans.variable} bg-[#fbfaff] text-[#1d1a2e]`} style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
+    <div className={`${manrope.variable} ${dmSans.variable} overflow-x-clip bg-[#fbfaff] text-[#1d1a2e]`} style={{ fontFamily: "var(--f-dmsans), sans-serif" }}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <Reveal />
 
@@ -124,7 +124,7 @@ export default async function SolutionsPage() {
 
       {/* Hero: same layout as the Features hero (desktop and mobile), with solutions content */}
       <section className="relative z-0 -mt-[70px] overflow-x-clip">
-        <div className="hidden lg:block">
+        <div className="hidden min-[1440px]:block">
           <ScaleToWidth designWidth={1440} designHeight={803}>
             <div className="relative h-[803px] w-[1440px]">
               <img
@@ -146,13 +146,13 @@ export default async function SolutionsPage() {
               </div>
               <div className="fx-right absolute h-[512px] w-[580px]" style={{ left: 808, top: 175 }}>
                 <img src="/landing/2374-929.svg" alt="" aria-hidden="true" className="absolute h-[480px] w-[480px]" style={{ left: 38, top: 16 }} />
-                <img src="/landing/2385-4.png" alt={`${APP_NAME} app on phones`} className="absolute h-[512px] w-[501px] max-w-none" style={{ left: 27, top: 0 }} />
+                <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="absolute h-[512px] w-[501px] max-w-none" style={{ left: 27, top: 0 }} />
               </div>
             </div>
           </ScaleToWidth>
         </div>
 
-        <div className="relative mx-auto flex w-full flex-col items-center gap-10 px-6 pb-16 pt-[120px] text-center lg:hidden">
+        <div className="relative mx-auto flex w-full flex-col items-center gap-10 px-6 pb-16 pt-[120px] text-center min-[1440px]:hidden">
           <h1 className="text-[44px] font-extrabold leading-[52px] text-[#201b35]" style={heading}>
             {T.hero.title}
           </h1>
@@ -163,7 +163,7 @@ export default async function SolutionsPage() {
             <a href="#explore" className="inline-flex items-center justify-center rounded-full bg-[#5B4FD6] px-7 py-3 text-[14px] font-semibold text-white hover:bg-[#4a40c0]">{T.hero.exploreButton}</a>
             <Link href="/features" className="inline-flex items-center justify-center rounded-full bg-[#ece9fd] px-7 py-3 text-[14px] font-semibold text-[#5B4FD6] hover:bg-[#ddd8fb]">{T.hero.featuresButton}</Link>
           </div>
-          <img src="/landing/2385-4.png" alt={`${APP_NAME} app on phones`} className="w-[300px] max-w-full" />
+          <img src="/landing/top-phone.svg" alt={`${APP_NAME} app on phones`} className="w-[300px] max-w-full" />
         </div>
       </section>
 
@@ -268,7 +268,12 @@ export default async function SolutionsPage() {
 
       {/* Savings traditions: same design as the landing page */}
       <section className="w-full px-6 pb-24 md:px-10 lg:px-16">
-        <TraditionsSection />
+        <div className="hidden min-[1440px]:block">
+          <TraditionsSection />
+        </div>
+        <div className="min-[1440px]:hidden">
+          <TraditionsSectionMobile />
+        </div>
       </section>
 
       {/* Creation modes: same shared section as the features page */}

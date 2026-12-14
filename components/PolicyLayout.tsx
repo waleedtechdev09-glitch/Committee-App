@@ -20,7 +20,7 @@ export default function PolicyLayout({ title, intro, updated, sections }: Props)
         <div className="mt-6 max-w-[80ch] text-[17px] leading-[1.6] text-[#6E6982] [&_p]:mb-4 [&_p:last-child]:mb-0">
           {intro}
         </div>
-        <p className="mt-5 text-[13px] text-text3">Last updated: {updated}</p>
+        <p className="mt-5 text-[13px] text-[#A4A2B3]">Last updated: {updated}</p>
       </div>
 
       <div className="mx-auto grid max-w-[1080px] items-start gap-10 px-6 pb-20 pt-10 md:grid-cols-[240px_minmax(0,1fr)] md:gap-16">
@@ -33,13 +33,13 @@ export default function PolicyLayout({ title, intro, updated, sections }: Props)
             <section
               key={s.id}
               id={s.id}
-              className={`scroll-mt-28 ${i > 0 ? "mt-12 border-t border-line pt-12" : ""}`}
+              className={`scroll-mt-28 ${i > 0 ? "mt-12 border-t border-[rgba(27,26,38,0.08)] pt-12" : ""}`}
             >
               <h2 className="mb-4 text-[24px] font-bold leading-snug tracking-tight text-[#201B35]">
                 {s.title}
               </h2>
               <div
-                className="max-w-[70ch] text-[16px] leading-[1.7] text-[#6E6982] [&_a]:text-[#38269D] [&_a]:underline [&_a]:underline-offset-4 [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-[16px] [&_h3]:font-semibold [&_h3]:text-[#38269D] [&_h3:first-child]:mt-0 [&_li]:mb-1.5 [&_p]:mb-4 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_strong]:text-[#38269D] [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:marker:text-accent"
+                className="max-w-[70ch] text-[16px] leading-[1.7] text-[#6E6982] [&_a]:text-[#38269D] [&_a]:underline [&_a]:underline-offset-4 [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-[16px] [&_h3]:font-semibold [&_h3]:text-[#38269D] [&_h3:first-child]:mt-0 [&_li]:mb-1.5 [&_p]:mb-4 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_strong]:text-[#38269D] [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:marker:text-[#5B4FD6]"
               >
                 {s.content}
               </div>
