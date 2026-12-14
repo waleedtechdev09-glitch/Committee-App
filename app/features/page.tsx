@@ -277,7 +277,7 @@ export default async function FeaturesPage() {
           <div className="mt-14 grid gap-10 md:grid-cols-3">
             {T.reminders.items.map((r) => (
               <div key={r.title} data-reveal="">
-                <p className="text-[11px] font-bold tracking-[0.1em] text-[#5B4FD6]">{r.step}</p>
+                <p className="text-[12px] font-bold tracking-[0.1em] text-[#5B4FD6]">{r.step}</p>
                 <h3 className="mt-2 text-[20px] font-bold" style={heading}>{r.title}</h3>
                 <p className="mt-3 text-[13px] leading-relaxed text-[#5f5c72]">{r.body}</p>
               </div>

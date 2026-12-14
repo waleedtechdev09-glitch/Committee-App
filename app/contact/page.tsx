@@ -32,8 +32,8 @@ export default async function ContactPage() {
           contributions? Send our team a message and we will respond within one business day.
         </p>
 
-        <div className="mt-12 grid items-start gap-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <section className={`${card} p-8`}>
+        <div className="mt-12 grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <section className={`${card} min-w-0 p-8`}>
             <h2 className="text-[22px] font-bold tracking-tight text-[#201B35]">Send Us a Message</h2>
             <p className="mb-6 mt-1 text-[14px] text-[#6E6982]">
               Share a few details about your committee or question so we can route you to the right specialist.

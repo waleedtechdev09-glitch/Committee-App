@@ -24,10 +24,13 @@ type LNode =
   | { k: "custom"; s: Style; c?: LNode[]; cls?: string; kind?: "faq" | "cta" | "footer" };
 
 // Font sizes are written relative to the --lp-fk factor set by ScaleToWidth, so text grows less than the layout.
-function fitText(style: Style): Style {
+function fitText(style: Style, floor = true): Style {
   const fs = style.fontSize;
   if (typeof fs !== "string" || !fs.endsWith("px")) return style;
-  return { ...style, fontSize: `calc(${parseFloat(fs)}px * var(--lp-fk, 1))` };
+  // Text never drops below 12px on screen, so small labels stay readable at every width.
+  const size = parseFloat(fs);
+  const scaled = `calc(${size}px * var(--lp-fk, 1))`;
+  return { ...style, fontSize: floor ? `max(12px, ${scaled})` : scaled };
 }
 // Text boxes get the same factor on width, so lines wrap as they do in the design.
 function fitTextBox(style: Style): Style {
@@ -60,7 +63,7 @@ const HEADER_LINKS: Record<string, string> = {
 };
 
 // inPhone: this node sits inside a phone, so it moves with that phone and gets no animation of its own.
-function Node({ n, inPhone = false }: { n: LNode; inPhone?: boolean }) {
+function Node({ n, inPhone = false, decor = false }: { n: LNode; inPhone?: boolean; decor?: boolean }) {
   if (n.k === "custom") {
     const content = n.kind === "cta" ? <AppDownloadCta /> : n.kind === "footer" ? <AppFooter /> : <FaqSection />;
     return <div style={n.s as React.CSSProperties}>{content}</div>;
@@ -85,7 +88,7 @@ function Node({ n, inPhone = false }: { n: LNode; inPhone?: boolean }) {
     // The "50K+" stat counts up when it scrolls into view.
     if (text === "50K+") {
       return (
-        <div style={fitText({ ...n.s, ...extra }) as React.CSSProperties}>
+        <div style={fitText({ ...n.s, ...extra }, !decor) as React.CSSProperties}>
           <CountUp to={50} suffix="K+" />
         </div>
       );
@@ -95,7 +98,7 @@ function Node({ n, inPhone = false }: { n: LNode; inPhone?: boolean }) {
       <span style={{ display: "block" }}>
         {n.runs.map((r, i) =>
           r.s ? (
-            <span key={i} style={fitText(r.s) as React.CSSProperties}>
+            <span key={i} style={fitText(r.s, !decor) as React.CSSProperties}>
               {r.x}
             </span>
           ) : (
@@ -130,7 +133,8 @@ function Node({ n, inPhone = false }: { n: LNode; inPhone?: boolean }) {
   // The "Contact us" button is navigation, so its box gets the pointer cursor too.
   const navButton = textOf(n).trim() === "Contact us" ? "cursor-pointer" : "";
   const cls = [isMockupBox ? "lp-mock" : "", n.cls ?? "", navButton].filter(Boolean).join(" ") || undefined;
-  const children = n.c?.map((child, i) => <Node key={i} n={child} inPhone={inPhone || isPhoneBox(n) || (n.cls ?? "").includes("lp-card")} />);
+  const isFloat = (n.cls ?? "").includes("lp-float");
+  const children = n.c?.map((child, i) => <Node key={i} n={child} inPhone={inPhone || isPhoneBox(n) || (n.cls ?? "").includes("lp-card")} decor={decor || isFloat} />);
   const style = { ...n.s, ...extra } as React.CSSProperties;
   const store = storeLink(n);
   if (store) {
@@ -454,6 +458,8 @@ function toBlocks(n: LNode, ox: number, oy: number, inPhone: boolean): Block[] {
 }
 
 function mobileFont(px: number) {
+  // Mobile text never goes below 12px, so small labels stay readable.
+  if (px > 0 && px < 12) return 12;
   if (px >= 60) return 40;
   if (px >= 36) return 34;
   if (px >= 28) return 26;
